@@ -1614,6 +1614,7 @@ struct GeometryPlan {
 	int userRotation = 0;
 	bool flipped = false;
 	bool bake = false;
+	bool stretch = false;
 };
 
 [[nodiscard]] GeometryPlan PlanDisplayGeometry(
@@ -1640,6 +1641,7 @@ struct GeometryPlan {
 	}
 	if (!source.exactSize.isEmpty()) {
 		plan.target = EvenSize(source.exactSize);
+		plan.stretch = source.stretchToExactSize;
 	} else if (source.targetShorterSide > 0) {
 		const auto downscaled = DownscaledSize(
 			oriented,
@@ -1744,7 +1746,9 @@ struct GeometryPlan {
 		plan.userRotation);
 	auto scaled = oriented;
 	if (scaled != plan.target) {
-		scaled = oriented.scaled(plan.target, Qt::KeepAspectRatioByExpanding);
+		scaled = plan.stretch
+			? plan.target
+			: oriented.scaled(plan.target, Qt::KeepAspectRatioByExpanding);
 		scaled = QSize(
 			std::max(scaled.width(), 1),
 			std::max(scaled.height(), 1));
@@ -1924,7 +1928,9 @@ int64 EstimateTranscodedSize(
 		if (copyVideo) {
 			return float64(info.videoBitrate);
 		}
-		const auto wanted = int64(TargetBitrate(target, fps));
+		const auto wanted = source.bitrate
+			? source.bitrate
+			: int64(TargetBitrate(target, fps));
 		// Quality mode never spends much more than the source did.
 		const auto bitrate = (info.videoBitrate > 0)
 			? std::min(wanted, info.videoBitrate)
@@ -1972,7 +1978,7 @@ struct TranscodeAttempt {
 // Range was measured in the edit list timeline, so it is dropped with it.
 [[nodiscard]] ReadPlan SampleTablePlan(VideoSource source) {
 	source.from = 0;
-	source.till = 0;
+	source.till = source.maxDuration;
 	return {
 		.source = std::move(source),
 		.ignoreEditList = true,
@@ -2151,7 +2157,9 @@ struct TranscodeAttempt {
 	const auto sourceBitrate = int64((inVideoStream->codecpar->bit_rate > 0)
 		? inVideoStream->codecpar->bit_rate
 		: input->bit_rate);
-	const auto targetBitrate = int64(TargetBitrate(target, fps));
+	const auto targetBitrate = source.bitrate
+		? source.bitrate
+		: int64(TargetBitrate(target, fps));
 	const auto bitrate = (!plan.bake && sourceBitrate > 0)
 		? std::min(targetBitrate, sourceBitrate)
 		: targetBitrate;

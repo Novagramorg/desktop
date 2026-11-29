@@ -73,6 +73,7 @@ struct VideoSource {
 	// Output size: exactSize wins, otherwise the shorter side is capped.
 	int targetShorterSide = 0;
 	QSize exactSize;
+	bool stretchToExactSize = false;
 
 	// Applied like Editor::ImageModified: display matrix, then crop in those
 	// pixels, then flip, then rotation.
@@ -82,6 +83,8 @@ struct VideoSource {
 
 	crl::time from = 0;
 	crl::time till = 0;
+	// Kept when the range above has to be dropped.
+	crl::time maxDuration = 0;
 
 	Mode mode = Mode::Mp4;
 	std::optional<int> webmCrf;
@@ -90,6 +93,7 @@ struct VideoSource {
 
 	bool silentAudio = false;
 	float64 fpsLimit = 0.;
+	int64 bitrate = 0;
 
 	crl::time coverPosition = -1;
 
