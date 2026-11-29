@@ -42,6 +42,7 @@ public:
 	void setCanShowAnimatedBadge(bool value);
 	void setVideoQuality(int quality);
 	void setTtlSeconds(crl::time ttlSeconds);
+	void setRoundVideo(bool round);
 	[[nodiscard]] bool hasSpoiler() const;
 	[[nodiscard]] bool canHaveSpoiler() const;
 
@@ -89,6 +90,7 @@ private:
 	bool _canShowAnimatedBadge = false;
 	int _videoQuality = 0;
 	crl::time _ttlSeconds = 0;
+	bool _roundVideo = false;
 
 	const int _minThumbH;
 	const base::unique_qptr<AttachControlsWidget> _controls;

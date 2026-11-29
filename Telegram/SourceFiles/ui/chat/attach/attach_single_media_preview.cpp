@@ -68,6 +68,7 @@ SingleMediaPreview *SingleMediaPreview::Create(
 	result->setCanShowAnimatedBadge(file.hasAnimatedEditScene()
 		&& !file.hasAudioEditScene());
 	result->setVideoQuality(file.videoQuality());
+	result->setRoundVideo(file.roundVideo);
 	return result;
 }
 

@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "chat_helpers/tabbed_selector.h"
 #include "editor/photo_editor_layer_widget.h"
 #include "editor/video/video_editor_layer.h"
+#include "fenix/round_video.h"
 #include "history/history_drag_area.h"
 #include "history/view/controls/history_view_characters_limit.h"
 #include "history/view/controls/history_view_compose_ai_button.h"
@@ -81,6 +82,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_settings.h"
 #include "styles/style_media_player.h"
 #include "styles/style_menu_icons.h"
+#include "styles/style_fenix.h"
 
 #include <QtCore/QMimeData>
 
@@ -372,6 +374,14 @@ void EditPriceBox(
 		? (file.type == Ui::PreparedFile::Type::Photo
 			|| file.type == Ui::PreparedFile::Type::Video)
 		: file.isSticker();
+}
+
+[[nodiscard]] bool SendsRoundVideo(
+		const Ui::PreparedList &list,
+		const Ui::SendFilesWay &way) {
+	return way.sendImagesAsPhotos()
+		&& (list.files.size() == 1)
+		&& list.files.front().roundVideo;
 }
 
 } // namespace
@@ -1005,6 +1015,11 @@ void SendFilesBox::refreshAllAfterChanges(int fromItem, Fn<void()> perform) {
 	if (perform) {
 		perform();
 	}
+	if (_list.files.size() != 1) {
+		for (auto &file : _list.files) {
+			file.roundVideo = false;
+		}
+	}
 	generatePreviewFrom(fromBlock);
 	{
 		auto sendWay = _sendWay.current();
@@ -1293,6 +1308,7 @@ bool SendFilesBox::hasSendMenu(const MenuDetails &details) const {
 
 bool SendFilesBox::hasSpoilerMenu() const {
 	return !hasPrice()
+		&& !SendsRoundVideo(_list, _sendWay.current())
 		&& _list.hasSpoilerMenu(_sendWay.current().sendImagesAsPhotos());
 }
 
@@ -1303,7 +1319,9 @@ bool SendFilesBox::hasSendLargePhotosOption() const {
 
 bool SendFilesBox::canMoveCaptionInCurrentSendWay() const {
 	const auto way = _sendWay.current();
-	if (!way.sendImagesAsPhotos() || !_list.canAddCaption(true)) {
+	if (!way.sendImagesAsPhotos()
+		|| !_list.canAddCaption(true)
+		|| SendsRoundVideo(_list, way)) {
 		return false;
 	}
 	const auto count = int(_list.files.size());
@@ -1323,6 +1341,7 @@ bool SendFilesBox::canChangePrice() const {
 	const auto broadcast = _toPeer->asBroadcast();
 	return broadcast
 		&& broadcast->canPostPaidMedia()
+		&& !SendsRoundVideo(_list, way)
 		&& _list.canChangePrice(
 			way.groupFiles() && way.sendImagesAsPhotos(),
 			way.sendImagesAsPhotos());
@@ -1560,6 +1579,9 @@ void SendFilesBox::updateCaptionVisibility() {
 	const auto way = _sendWay.current();
 	const auto can = _list.canAddCaption(way.sendImagesAsPhotos());
 	_caption->setVisible(can);
+	_caption->setPlaceholder(SendsRoundVideo(_list, way)
+		? tr::lng_photos_comment()
+		: tr::lng_photo_caption());
 	if (_emojiToggle) {
 		_emojiToggle->setVisible(can);
 	}
@@ -1829,6 +1851,28 @@ void SendFilesBox::pushBlock(int from, int till) {
 			entry.videoCover = nullptr;
 		});
 	};
+	const auto toggleRoundVideo = [=](int index, bool round) {
+		if (index < 0 || index >= int(_list.files.size())) {
+			return;
+		}
+		applyBlockChanges();
+		refreshAllAfterChanges(from, [&] {
+			auto &entry = _list.files[index];
+			entry.roundVideo = round;
+			if (round) {
+				entry.spoiler = false;
+				entry.videoCover = nullptr;
+				if (entry.ttlSeconds != Data::kTimeToLiveSingleView) {
+					entry.ttlSeconds = 0;
+				}
+			}
+		});
+		if (round
+			&& (index < int(_list.files.size()))
+			&& Fenix::RoundVideoTooLong(_list.files[index])) {
+			showToast(tr::lng_fenix_round_video_long(tr::now));
+		}
+	};
 	const auto renameFile = [=](int fileIndex) {
 		if (fileIndex < 0 || fileIndex >= _list.files.size()) {
 			return;
@@ -1889,6 +1933,18 @@ void SendFilesBox::pushBlock(int from, int till) {
 				openInEditor(fileIndex);
 			}, &st::menuIconDraw);
 		}
+		if (compressed
+			&& (_list.files.size() == 1)
+			&& !hasPrice()
+			&& Fenix::CanSendAsRoundVideo(file, _toPeer)) {
+			const auto round = file.roundVideo;
+			Menu::AddCheckedAction(
+				state->menu.get(),
+				tr::lng_fenix_round_video_send(tr::now),
+				[=] { toggleRoundVideo(fileIndex, !round); },
+				&st::novagramMenuIconRoundVideo,
+				round);
+		}
 		const auto canEditFileData = !SkipCaption(
 			file,
 			_sendWay.current());
@@ -1927,6 +1983,7 @@ void SendFilesBox::pushBlock(int from, int till) {
 					&st::menuIconCaptionShow);
 		}
 		const auto canToggleSpoiler = !hasPrice()
+			&& !file.roundVideo
 			&& _sendWay.current().sendImagesAsPhotos()
 			&& (file.type == Ui::PreparedFile::Type::Photo
 				|| file.type == Ui::PreparedFile::Type::Video);
@@ -1955,7 +2012,22 @@ void SendFilesBox::pushBlock(int from, int till) {
 			&& ttlUser
 			&& !ttlUser->isSelf()
 			&& !ttlUser->isBot();
-		if (canSetTtl) {
+		if (canSetTtl && file.roundVideo) {
+			const auto once = (file.ttlSeconds == Data::kTimeToLiveSingleView);
+			Menu::AddCheckedAction(
+				state->menu.get(),
+				tr::lng_ttl_period_once(tr::now),
+				[=] {
+					applyBlockChanges();
+					refreshAllAfterChanges(from, [&] {
+						_list.files[fileIndex].ttlSeconds = once
+							? crl::time()
+							: Data::kTimeToLiveSingleView;
+					});
+				},
+				&st::menuIconTTL,
+				once);
+		} else if (canSetTtl) {
 			auto submenu = std::make_unique<Ui::PopupMenu>(
 				state->menu.get(),
 				state->menu->st());
@@ -2035,6 +2107,7 @@ void SendFilesBox::pushBlock(int from, int till) {
 				&st::menuIconTTL);
 		}
 		const auto canEditCover = file.isVideoFile()
+			&& !(compressed && file.roundVideo)
 			&& (_toPeer->isBroadcast()
 				|| _toPeer->isSelf()
 				|| _toPeer->isBot());
@@ -2889,6 +2962,11 @@ void SendFilesBox::send(
 		})) {
 		showToast(tr::lng_slowmode_no_many(tr::now));
 		return;
+	} else if ((_limits & SendFilesAllow::OnlyOne)
+		&& SendsRoundVideo(_list, way)
+		&& !fieldText().text.isEmpty()) {
+		showToast(tr::lng_slowmode_no_many(tr::now));
+		return;
 	}
 
 	_confirmed = true;
@@ -2924,6 +3002,13 @@ void SendFilesBox::send(
 				file.ttlSeconds = 0;
 			}
 		}
+		const auto round = SendsRoundVideo(_list, way);
+		const auto roundComment = round && !caption.text.isEmpty();
+		if (!round) {
+			for (auto &file : _list.files) {
+				file.roundVideo = false;
+			}
+		}
 
 		Assert(_list.filesToProcess.empty());
 
@@ -2939,6 +3024,9 @@ void SendFilesBox::send(
 			std::move(groups),
 			way,
 			ctrlShiftEnter);
+		if (roundComment) {
+			++bundle->totalCount;
+		}
 
 		if (!bundle->groups.empty()) {
 			auto &group = bundle->groups.back();

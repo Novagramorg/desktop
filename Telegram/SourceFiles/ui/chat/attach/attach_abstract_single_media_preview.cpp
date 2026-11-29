@@ -93,6 +93,11 @@ void AbstractSingleMediaPreview::setTtlSeconds(crl::time ttlSeconds) {
 	update();
 }
 
+void AbstractSingleMediaPreview::setRoundVideo(bool round) {
+	_roundVideo = round;
+	update();
+}
+
 bool AbstractSingleMediaPreview::hasSpoiler() const {
 	return _spoiler != nullptr;
 }
@@ -269,6 +274,18 @@ void AbstractSingleMediaPreview::paintEvent(QPaintEvent *e) {
 
 		auto icon = &st::historyFileInPlay;
 		icon->paintInCenter(p, inner);
+	}
+	if (_roundVideo) {
+		const auto side = std::min(_previewWidth, _previewHeight);
+		auto shade = QPainterPath();
+		shade.addRect(_previewLeft, _previewTop, _previewWidth, _previewHeight);
+		shade.addEllipse(
+			_previewLeft + (_previewWidth - side) / 2,
+			_previewTop + (_previewHeight - side) / 2,
+			side,
+			side);
+		PainterHighQualityEnabler hq(p);
+		p.fillPath(shade, st::photoCropFadeBg);
 	}
 	if (_canShowHighQualityBadge && _sendWay.sendLargePhotos()) {
 		PaintHighQualityBadge(

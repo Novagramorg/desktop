@@ -9430,6 +9430,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_fenix_admin_folders_updated" = "Folders updated";
 "lng_fenix_admin_folders_loading" = "Your chats are still loading. Try again in a moment.";
 "lng_fenix_admin_folders_failed" = "Some folders could not be saved. Check your connection and try again.";
+"lng_fenix_round_video_send" = "Send as video message";
+"lng_fenix_round_video_long" = "A video message can be at most one minute long, so only the first minute will be sent. Edit the video to choose another part.";
 "lng_fenix_features_keywords" = "ghost,stealth,offline,fenix";
 "lng_fenix_bot_login" = "Log in with bot token";
 "lng_fenix_bot_token" = "Bot token";
