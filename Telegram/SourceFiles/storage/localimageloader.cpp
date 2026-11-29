@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "editor/scene/scene_item_sticker.h"
 #include "editor/scene/scene.h"
 #include "editor/video/video_editor_common.h"
+#include "fenix/round_video.h"
 #include "media/audio/media_audio.h"
 #include "media/clip/media_clip_reader.h"
 #include "media/media_video_encode.h"
@@ -521,6 +522,7 @@ FileLoadTask::FileLoadTask(Args &&args)
 , _caption(std::move(args.caption))
 , _spoiler(args.spoiler)
 , _forceFile(args.forceFile)
+, _roundVideo(args.roundVideo && !args.forceFile && !_album)
 , _sendLargePhotos(args.sendLargePhotos)
 , _animationJob(std::move(args.animationJob))
 , _animationAsGif(args.animationAsGif)
@@ -986,6 +988,34 @@ void FileLoadTask::process(ProcessArgs &&args) {
 			auto flags = MTPDdocumentAttributeAudio::Flag::f_title | MTPDdocumentAttributeAudio::Flag::f_performer;
 			attributes.push_back(MTP_documentAttributeAudio(MTP_flags(flags), MTP_int(seconds), MTP_string(song->title), MTP_string(song->performer), MTPstring()));
 			thumbnail = PrepareFileThumbnail(std::move(song->cover));
+		} else if (auto round = _roundVideo
+				? Fenix::PrepareRoundVideo(_filepath, _content, *_information)
+				: std::nullopt) {
+			isRound = true;
+			isVideo = true;
+			filemime = u"video/mp4"_q;
+			filename = Mp4FileName(filename);
+			attributes[0] = MTP_documentAttributeFilename(
+				MTP_string(filename));
+			using VideoFlag = MTPDdocumentAttributeVideo::Flag;
+			attributes.push_back(MTP_documentAttributeVideo(
+				MTP_flags(VideoFlag::f_round_message
+					| VideoFlag::f_supports_streaming),
+				MTP_double(round->duration / 1000.),
+				MTP_int(round->side),
+				MTP_int(round->side),
+				MTPint(), // preload_prefix_size
+				MTPdouble(), // video_start_ts
+				MTPstring())); // video_codec
+			if (args.generateGoodThumbnail) {
+				goodThumbnail = round->thumbnail;
+				QBuffer buffer(&goodThumbnailBytes);
+				goodThumbnail.save(&buffer, "JPG", kThumbnailQuality);
+			}
+			thumbnail = PrepareFileThumbnail(std::move(round->thumbnail));
+			_result->videoSource = std::make_shared<
+				Media::Encode::VideoSource>(std::move(round->source));
+			_result->spoiler = false;
 		} else if (auto video = std::get_if<Ui::PreparedFileInformation::Video>(
 				&_information->media)) {
 			isVideo = true;

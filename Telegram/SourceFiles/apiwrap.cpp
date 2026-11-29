@@ -4405,16 +4405,30 @@ void ApiWrap::sendFiles(
 			: SendMediaType::File;
 		const auto forceFile = (type == SendMediaType::File)
 			&& (file.type == Ui::PreparedFile::Type::Video);
+		const auto round = file.roundVideo
+			&& !album
+			&& !forceFile
+			&& (file.type == Ui::PreparedFile::Type::Video);
 		auto fileTo = to;
 		if (file.ttlSeconds && !fileTo.options.scheduled) {
 			fileTo.options.ttlSeconds = file.ttlSeconds;
+		}
+		if (round && !file.caption.text.isEmpty()) {
+			auto comment = MessageToSend(action);
+			comment.textWithTags = base::take(file.caption);
+			comment.action.options.effectId = 0;
+			sendMessage(std::move(comment));
+			fileTo.options.starsApproved = std::max(
+				fileTo.options.starsApproved
+					- action.history->peer->starsPerMessageChecked(),
+				0);
 		}
 		tasks.push_back(std::make_unique<FileLoadTask>(FileLoadTask::Args{
 			.session = &session(),
 			.filepath = file.path,
 			.content = file.content,
 			.information = std::move(file.information),
-			.videoCover = (file.videoCover
+			.videoCover = ((file.videoCover && !round)
 				? std::make_unique<FileLoadTask>(FileLoadTask::Args{
 					.session = &session(),
 					.filepath = file.videoCover->path,
@@ -4443,6 +4457,7 @@ void ApiWrap::sendFiles(
 			.archive = file.archive,
 			.idOverride = 0,
 			.displayName = file.displayName,
+			.roundVideo = round,
 		}));
 	}
 	if (album) {

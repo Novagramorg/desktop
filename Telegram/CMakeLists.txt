@@ -1008,6 +1008,8 @@ PRIVATE
     fenix/auto_accept_join.h
     fenix/admin_folders.cpp
     fenix/admin_folders.h
+    fenix/round_video.cpp
+    fenix/round_video.h
     fenix/fenix_deep_links.cpp
     fenix/fenix_deep_links.h
     fenix/auto_answer.cpp
