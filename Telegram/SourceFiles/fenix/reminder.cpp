@@ -6,6 +6,7 @@ This file is part of Novagram Desktop, a fork of Telegram Desktop by Vipads LLC.
 #include "fenix/fenix_settings.h"
 #include "base/bytes.h"
 #include "core/application.h"
+#include "fenix/hidden_accounts.h"
 #include "core/core_settings.h"
 #include "data/data_changes.h"
 #include "data/data_histories.h"
@@ -97,8 +98,10 @@ constexpr auto kRingDuration = crl::time(8000);
 // Notifications of this account show at all: the others' only when the
 // user wants notifications from all accounts.
 [[nodiscard]] bool AccountNotifies(not_null<Data::Session*> owner) {
-	return Core::App().settings().notifyFromAll()
-		|| (&owner->session().account() == &Core::App().domain().active());
+	const auto account = &owner->session().account();
+	return !IsHiddenAccount(account)
+		&& (Core::App().settings().notifyFromAll()
+			|| (account == &Core::App().domain().active()));
 }
 
 } // namespace

@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "lang/lang_keys.h"
 #include "core/update_checker.h"
 #include "core/application.h"
+#include "fenix/hidden_accounts.h"
 #include "core/click_handler_types.h"
 #include "dialogs/ui/dialogs_suggestions.h"
 #include "boxes/background_preview_box.h"
@@ -194,7 +195,8 @@ Window::SessionController *ApplyAccountIndex(
 	if (accountIndex <= 0) {
 		return nullptr;
 	}
-	const auto list = Core::App().domain().orderedAccounts();
+	const auto list = Fenix::ListedOrderedAccounts(
+		&controller->session().account());
 	if (accountIndex > int(list.size())) {
 		return nullptr;
 	}

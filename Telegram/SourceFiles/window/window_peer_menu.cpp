@@ -63,6 +63,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "fenix/auto_translate.h"
 #include "fenix/chat_preview_state.h"
 #include "fenix/fenix_settings.h"
+#include "fenix/hidden_accounts.h"
 #include "fenix/one_time_voice.h"
 #include "fenix/text_style_box.h"
 #include "fenix/auto_text.h"
@@ -1193,7 +1194,7 @@ void Filler::addFenixJoinAllAccounts() {
 	const auto channel = _peer->asChannel();
 	if (!channel
 		|| channel->username().isEmpty()
-		|| Core::App().domain().accountsAuthedCount() < 2) {
+		|| Fenix::ListedAccountsCount(&_controller->session().account()) < 2) {
 		return;
 	}
 	const auto controller = _controller;

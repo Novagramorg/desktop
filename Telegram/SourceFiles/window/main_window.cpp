@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "main/main_account.h" // Account::sessionValue.
 #include "main/main_domain.h"
 #include "core/application.h"
+#include "fenix/hidden_accounts.h"
 #include "core/sandbox.h"
 #include "core/shortcuts.h"
 #include "core/update_channel.h"
@@ -899,7 +900,7 @@ void MainWindow::updateTitle() {
 	const auto session = locked ? nullptr : _controller->sessionController();
 	const auto user = (session
 		&& !settings.hideAccountName
-		&& Core::App().domain().accountsAuthedCount() > 1)
+		&& Fenix::ListedAccountsCount(&session->session().account()) > 1)
 		? st::wrap_rtl(session->authedName())
 		: QString();
 	const auto separateSharedMediaTitle = session

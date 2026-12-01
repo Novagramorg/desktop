@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_user.h"
 #include "data/data_document.h"
 #include "data/data_poll.h"
+#include "fenix/hidden_accounts.h"
 #include "fenix/reminder.h"
 #include "base/unixtime.h"
 #include "window/window_controller.h"
@@ -360,6 +361,8 @@ System::SkipState System::computeSkipState(
 		return { SkipState::Skip };
 	} else if (!Core::App().settings().notifyFromAll()
 		&& &thread->session().account() != &Core::App().domain().active()) {
+		return { SkipState::Skip };
+	} else if (Fenix::IsHiddenAccount(&thread->session().account())) {
 		return { SkipState::Skip };
 	}
 
@@ -1274,17 +1277,7 @@ Manager::ContextId Manager::SublistContextId(
 TextWithEntities Manager::addTargetAccountName(
 		TextWithEntities title,
 		not_null<Main::Session*> session) {
-	const auto add = [&] {
-		for (const auto &[index, account] : Core::App().domain().accounts()) {
-			if (const auto other = account->maybeSession()) {
-				if (other != session) {
-					return true;
-				}
-			}
-		}
-		return false;
-	}();
-	if (!add) {
+	if (Fenix::ListedAccountsCount(&session->account()) < 2) {
 		return title;
 	}
 	return title.append(accountNameSeparator()).append(

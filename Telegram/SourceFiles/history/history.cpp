@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "history/history.h"
 
+#include "fenix/hidden_accounts.h"
 #include "fenix/kept_messages.h"
 #include "fenix/saved_history.h"
 #include "history/view/history_view_element.h"
@@ -1529,7 +1530,10 @@ void History::applyServiceChanges(
 			}
 		}
 	}, [&](const MTPDmessageActionConferenceCall &data) {
-		if (!data.is_active() && !data.is_missed() && !item->out()) {
+		if (!data.is_active()
+			&& !data.is_missed()
+			&& !item->out()
+			&& !Fenix::IsHiddenAccount(&session().account())) {
 			if (const auto user = item->history()->peer->asUser()) {
 				Core::App().calls().showConferenceInvite(user, item->id);
 			}

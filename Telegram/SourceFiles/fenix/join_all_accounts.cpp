@@ -8,6 +8,7 @@ This file is part of Novagram Desktop, a fork of Telegram Desktop by Vipads LLC.
 #include "base/random.h"
 #include "base/weak_ptr.h"
 #include "core/application.h"
+#include "fenix/hidden_accounts.h"
 #include "data/data_channel.h"
 #include "data/data_session.h"
 #include "lang/lang_keys.h"
@@ -166,7 +167,7 @@ void JoinChannelOnAllAccounts(
 	}
 	for (const auto &[index, account] : Core::App().domain().accounts()) {
 		if (const auto session = account->maybeSession()) {
-			if (session != current) {
+			if (session != current && !IsHiddenAccount(account.get())) {
 				sessions.push_back(base::make_weak(session));
 			}
 		}

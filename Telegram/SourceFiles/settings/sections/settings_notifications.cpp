@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "base/platform/base_platform_info.h"
 #include "boxes/ringtones_box.h"
 #include "core/application.h"
+#include "fenix/hidden_accounts.h"
 #include "core/version.h"
 #include "data/data_chat_filters.h"
 #include "data/data_session.h"
@@ -897,7 +898,7 @@ constexpr auto kDefaultDisplayIndex = -1;
 using NotifyView = Core::Settings::NotifyView;
 
 void BuildMultiAccountSection(SectionBuilder &builder) {
-	if (Core::App().domain().accounts().size() < 2) {
+	if (Fenix::ListedAccountsCount() < 2) {
 		return;
 	}
 

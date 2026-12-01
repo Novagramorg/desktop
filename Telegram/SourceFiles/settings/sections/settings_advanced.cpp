@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "boxes/connection_box.h"
 #include "boxes/download_path_box.h"
 #include "core/application.h"
+#include "fenix/hidden_accounts.h"
 #include "core/core_settings.h"
 #include "core/file_utilities.h"
 #include "core/launcher.h"
@@ -338,7 +339,7 @@ void BuildWindowTitleSection(SectionBuilder &builder) {
 		}, showChatName->lifetime());
 	}
 
-	const auto showAccountName = (Core::App().domain().accountsAuthedCount() > 1)
+	const auto showAccountName = (Fenix::ListedAccountsCount() > 1)
 		? builder.addCheckbox({
 			.id = u"advanced/title_account_name"_q,
 			.title = tr::lng_settings_title_account_name(),
@@ -1652,7 +1653,7 @@ void SetupWindowTitleContent(
 			Core::App().saveSettingsDelayed();
 		}, showChatName->lifetime());
 
-		if (Core::App().domain().accountsAuthedCount() > 1) {
+		if (Fenix::ListedAccountsCount() > 1) {
 			const auto showAccountName = addCheckbox(
 				tr::lng_settings_title_account_name(),
 				!content().hideAccountName);

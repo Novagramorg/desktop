@@ -76,6 +76,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "fenix/fenix_settings.h"
 #include "fenix/auto_answer.h"
 #include "fenix/chat_lock.h"
+#include "fenix/hidden_accounts.h"
 #include "fenix/chat_lock_box.h"
 #include "ui/layers/generic_box.h"
 #include "core/core_screenshot_protection.h"
@@ -2143,13 +2144,15 @@ void SessionController::setupShortcuts() {
 		using C = Command;
 
 		const auto app = &Core::App();
-		const auto accountsCount = int(app->domain().accounts().size());
+		const auto accountsCount = int(
+			Fenix::ListedOrderedAccounts(&session().account()).size());
 		auto &&accounts = ranges::views::zip(
 			kShowAccount,
 			ranges::views::ints(0, accountsCount));
 		for (const auto &[command, index] : accounts) {
 			request->check(command) && request->handle([=] {
-				const auto list = app->domain().orderedAccounts();
+				const auto list = Fenix::ListedOrderedAccounts(
+					&session().account());
 				if (index >= list.size()) {
 					return false;
 				}
