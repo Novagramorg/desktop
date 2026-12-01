@@ -1010,6 +1010,8 @@ PRIVATE
     fenix/admin_folders.h
     fenix/round_video.cpp
     fenix/round_video.h
+    fenix/hidden_accounts.cpp
+    fenix/hidden_accounts.h
     fenix/fenix_deep_links.cpp
     fenix/fenix_deep_links.h
     fenix/auto_answer.cpp

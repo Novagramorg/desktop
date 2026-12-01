@@ -56,6 +56,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "lang/lang_instance.h"
 #include "fenix/admin_folders.h"
 #include "fenix/fenix_lang.h"
+#include "fenix/hidden_accounts.h"
 #include "inline_bots/bot_attach_web_view.h"
 #include "mainwidget.h"
 #include "tray.h"
@@ -319,6 +320,7 @@ void Application::run() {
 
 	Fenix::SetupLang(); // Inject uz/ru translations once the lang pack is loaded.
 	Fenix::SetupAdminFolders(); // Keeps the admin folders of active accounts.
+	Fenix::SetupHiddenAccounts();
 
 	style::SetCustomFont(settings().customFontFamily());
 	style::internal::StartFonts();
@@ -1931,6 +1933,7 @@ QWidget *Application::getFileDialogParent() {
 }
 
 void Application::notifyFileDialogShown(bool shown) {
+	Fenix::HiddenAccountsFileDialogShown(shown);
 	if (_mediaView) {
 		_mediaView->notifyFileDialogShown(shown);
 	}

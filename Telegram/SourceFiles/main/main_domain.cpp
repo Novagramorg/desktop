@@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "window/notifications_manager.h"
 #include "window/window_controller.h"
 #include "data/data_peer_values.h" // Data::AmPremiumValue.
+#include "fenix/hidden_accounts.h"
 
 namespace Main {
 
@@ -193,6 +194,11 @@ void Domain::activateAfterStarting() {
 		}
 		watchSession(account.get());
 	}
+	if (const auto visible = Fenix::VisibleAccountInstead(toActivate)) {
+		toActivate = visible;
+	} else {
+		toActivate = add(MTP::Environment::Production);
+	}
 
 	activate(toActivate);
 	removePasscodeIfEmpty();
@@ -230,7 +236,8 @@ rpl::producer<> Domain::accountsChanges() const {
 Account *Domain::maybeLastOrSomeAuthedAccount() {
 	auto result = (Account*)nullptr;
 	for (const auto &[index, account] : _accounts) {
-		if (!account->sessionExists()) {
+		if (!account->sessionExists()
+			|| Fenix::IsConcealedAccount(account.get())) {
 			continue;
 		} else if (index == _lastActiveIndex) {
 			return account.get();
@@ -304,6 +311,9 @@ void Domain::updateUnreadBadge() {
 	_unreadBadgeMuted = true;
 	for (const auto &[index, account] : _accounts) {
 		if (const auto session = account->maybeSession()) {
+			if (Fenix::IsHiddenAccount(account.get())) {
+				continue;
+			}
 			const auto data = &session->data();
 			_unreadBadge += data->unreadBadge();
 			if (!data->unreadBadgeMuted()) {
@@ -432,7 +442,7 @@ void Domain::closeAccountWindows(not_null<Main::Account*> account) {
 	auto another = (Main::Account*)nullptr;
 	for (auto i = _accounts.begin(); i != _accounts.end(); ++i) {
 		const auto other = not_null(i->account.get());
-		if (other == account) {
+		if (other == account || Fenix::IsHiddenAccount(other)) {
 			continue;
 		} else if (Core::App().separateWindowFor(other)) {
 			const auto that = Core::App().separateWindowFor(account);
@@ -565,7 +575,9 @@ void Domain::maybeActivate(not_null<Main::Account*> account) {
 }
 
 void Domain::activate(not_null<Main::Account*> account) {
-	if (const auto window = Core::App().separateWindowFor(account)) {
+	if (Fenix::IsConcealedAccount(account)) {
+		return;
+	} else if (const auto window = Core::App().separateWindowFor(account)) {
 		window->activate();
 	}
 	if (_active.current() == account.get()) {

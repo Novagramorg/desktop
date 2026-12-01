@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "fenix/fenix_settings.h"
 #include "fenix/deleted_msg.h"
+#include "fenix/hidden_accounts.h"
 #include "fenix/kept_messages.h"
 #include "fenix/message_cache.h"
 #include "fenix/saved_history.h"
@@ -6188,6 +6189,7 @@ void Session::clearLocalStorage() {
 
 	// Novagram: the account logs out, its saved history goes too.
 	Fenix::WipeSavedHistory(_session);
+	Fenix::ForgetHiddenAccount(_session->uniqueId());
 }
 
 void Session::fillMessagePeer(FullMsgId fullId, PeerId peerId) {

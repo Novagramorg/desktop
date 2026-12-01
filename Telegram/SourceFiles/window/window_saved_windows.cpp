@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_user.h"
 #include "dialogs/ui/restore_windows_offer.h"
 #include "fenix/chat_lock.h"
+#include "fenix/hidden_accounts.h"
 #include "history/history.h"
 #include "history/admin_log/history_admin_log_section.h"
 #include "history/view/history_view_chat_section.h"
@@ -872,7 +873,9 @@ Main::Session *SavedWindows::sessionFor(const SavedWindow &data) const {
 			break;
 		}
 	}
-	const auto session = account ? account->maybeSession() : nullptr;
+	const auto session = (account && !Fenix::IsConcealedAccount(account))
+		? account->maybeSession()
+		: nullptr;
 	if (!session
 		|| (data.userPeer != 0
 			&& session->userPeerId().value != data.userPeer)) {

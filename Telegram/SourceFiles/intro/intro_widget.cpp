@@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/history_item.h"
 #include "data/data_user.h"
 #include "data/components/promo_suggestions.h"
+#include "fenix/hidden_accounts.h"
 #include "countries/countries_instance.h"
 #include "ui/boxes/confirm_box.h"
 #include "ui/text/format_values.h" // Ui::FormatPhone
@@ -890,7 +891,9 @@ void Widget::backRequested() {
 	const auto back = getData()->accountBeforeIntro.get();
 	if (_stepHistory.size() > 1) {
 		historyMove(StackAction::Back, Animate::Back);
-	} else if (back && back->sessionExists()) {
+	} else if (back
+		&& back->sessionExists()
+		&& !Fenix::IsConcealedAccount(back)) {
 		Core::App().setActivePrimaryWindow(getData()->controller);
 		back->domain().activate(back);
 	} else if (const auto parent
