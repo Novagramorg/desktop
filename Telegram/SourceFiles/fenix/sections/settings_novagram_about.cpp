@@ -36,6 +36,7 @@ using namespace Builder;
 
 constexpr auto kChannelUz = "Novagramtg";
 constexpr auto kChannelRu = "Novagram_Ru";
+constexpr auto kChannelEn = "Novagram_eng";
 constexpr auto kSupport = "Avazbekedu";
 constexpr auto kSiteUrl = "https://novagram.org";
 constexpr auto kCompanyUrl = "https://vipads.uz";
@@ -214,6 +215,13 @@ void BuildChannels(SectionBuilder &builder) {
 		u"@"_q + QString::fromLatin1(kChannelRu),
 		&st::menuIconChannel,
 		open(QString::fromLatin1(kChannelRu)));
+	AddRow(
+		builder,
+		u"channel_en"_q,
+		tr::lng_fenix_about_channel_en(),
+		u"@"_q + QString::fromLatin1(kChannelEn),
+		&st::menuIconChannel,
+		open(QString::fromLatin1(kChannelEn)));
 	builder.addSkip();
 	builder.addDivider();
 }

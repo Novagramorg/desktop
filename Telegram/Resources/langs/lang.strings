@@ -9509,6 +9509,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_fenix_about_channels" = "Our channels";
 "lng_fenix_about_channel_uz" = "Uzbek channel";
 "lng_fenix_about_channel_ru" = "Russian channel";
+"lng_fenix_about_channel_en" = "English channel";
 "lng_fenix_about_support" = "Support";
 "lng_fenix_about_support_contact" = "Contact support";
 "lng_fenix_about_company" = "Company";
