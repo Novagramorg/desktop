@@ -34,6 +34,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "core/application.h"
 #include "core/click_handler_types.h"
 #include "core/core_settings.h"
+#include "fenix/hidden_accounts.h"
+#include "fenix/hidden_accounts_box.h"
 #include "chat_helpers/emoji_suggestions_widget.h"
 #include "boxes/add_contact_box.h"
 #include "boxes/premium_limits_box.h"
@@ -838,6 +840,9 @@ void SetupAccountsWrap(
 			container->resize(s);
 		}, container->lifetime());
 	}
+	if (Fenix::IsHiddenAccount(account)) {
+		Fenix::AddHiddenAccountMark(raw);
+	}
 
 	struct State {
 		State(QWidget *parent) : userpic(parent) {
@@ -919,6 +924,7 @@ void SetupAccountsWrap(
 				window->uiShow(),
 				addAction);
 		}
+		Fenix::AddHiddenAccountAction(addAction, window, &session->account());
 
 		if (!isActive) {
 			auto logoutCallback = [=] {
@@ -998,7 +1004,9 @@ void AccountsList::setup() {
 		rebuild();
 	}, _outer->lifetime());
 
-	Core::App().domain().maxAccountsChanges(
+	rpl::merge(
+		Core::App().domain().maxAccountsChanges() | rpl::to_empty,
+		Fenix::HiddenAccountsChanges()
 	) | rpl::on_next([=] {
 		for (auto i = _watched.begin(); i != _watched.end(); i++) {
 			i->second = nullptr;
@@ -1050,9 +1058,12 @@ not_null<Ui::SlideWrap<Ui::SettingsButton>*> AccountsList::setupAdd() {
 	};
 
 	button->setAcceptBoth(true);
+	const auto held = Fenix::SetupHiddenAccountsHold(button, _controller);
 	button->clicks(
 	) | rpl::on_next([=](Qt::MouseButton which) {
-		if (which == Qt::LeftButton) {
+		if (which == Qt::LeftButton && held()) {
+			return;
+		} else if (which == Qt::LeftButton) {
 			const auto modifiers = button->clickModifiers();
 			const auto newWindow = (modifiers & Qt::ControlModifier);
 			add(Environment::Production, newWindow);
@@ -1105,6 +1116,12 @@ void AccountsList::rebuild() {
 						}
 					}
 				}
+				for (const auto account : Fenix::HiddenOrderedAccounts()) {
+					const auto id = account->session().uniqueId();
+					if (!ranges::contains(order, id)) {
+						order.push_back(id);
+					}
+				}
 				Core::App().settings().setAccountsOrder(order);
 				Core::App().saveSettings();
 			}
@@ -1113,12 +1130,14 @@ void AccountsList::rebuild() {
 
 	const auto premiumLimit = _controller->session().domain().maxAccounts();
 	const auto list = _controller->session().domain().orderedAccounts();
+	const auto current = &_controller->session().account();
+	const auto listed = Fenix::ListedAccountsCount(current);
 	for (const auto &account : list) {
 		auto i = _watched.find(account);
 		Assert(i != _watched.end());
 
 		auto &button = i->second;
-		if (!account->sessionExists() || list.size() == 1) {
+		if (!Fenix::IsListedAccount(account, current) || listed == 1) {
 			button = nullptr;
 		} else if (!button) {
 			const auto nextIsLocked = (inner->count() >= premiumLimit);

@@ -8,6 +8,7 @@ This file is part of Novagram Desktop, a fork of Telegram Desktop by Vipads LLC.
 #include "fenix/fenix_deep_links.h"
 #include "fenix/chat_lock.h"
 #include "fenix/chat_lock_box.h"
+#include "fenix/hidden_accounts_box.h"
 #include "fenix/message_cache.h"
 #include "fenix/reminder.h"
 #include "fenix/saved_history.h"
@@ -583,6 +584,25 @@ void BuildChatLockRows(SectionBuilder &builder) {
 		});
 }
 
+void BuildHiddenAccountsRows(SectionBuilder &builder) {
+	const auto controller = builder.controller();
+
+	builder.addSkip();
+	builder.addSubsectionTitle(tr::lng_fenix_hidden_accounts());
+
+	AddAction(
+		builder,
+		u"hidden_accounts"_q,
+		tr::lng_fenix_hidden_settings(),
+		&st::menuIconStealth,
+		{ u"hidden"_q, u"hide"_q, u"accounts"_q },
+		[=] {
+			if (controller) {
+				Fenix::ShowHiddenAccountsSettings(controller);
+			}
+		});
+}
+
 void ShowAdminFoldersResult(
 		not_null<Window::SessionController*> controller,
 		const Fenix::AdminFolders::Result &result) {
@@ -766,6 +786,7 @@ const auto kMeta = BuildHelper({
 	BuildAutoAnswerRows(builder);
 	BuildMessageReminderRows(builder);
 	BuildChatLockRows(builder);
+	BuildHiddenAccountsRows(builder);
 	BuildAutoAcceptJoinRows(builder);
 });
 

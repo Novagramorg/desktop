@@ -1012,6 +1012,8 @@ PRIVATE
     fenix/round_video.h
     fenix/hidden_accounts.cpp
     fenix/hidden_accounts.h
+    fenix/hidden_accounts_box.cpp
+    fenix/hidden_accounts_box.h
     fenix/fenix_deep_links.cpp
     fenix/fenix_deep_links.h
     fenix/auto_answer.cpp

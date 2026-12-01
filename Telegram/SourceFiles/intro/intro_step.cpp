@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "main/main_session_settings.h"
 #include "boxes/abstract_box.h"
 #include "core/application.h"
+#include "fenix/hidden_accounts_box.h"
 #include "core/core_settings.h"
 #include "apiwrap.h"
 #include "api/api_peer_photo.h"
@@ -200,7 +201,7 @@ void Step::finish(const MTPUser &user, QImage &&photo) {
 				&& UserId(user.c_user().vid()) == session->userId()) {
 				_account->logOut();
 				crl::on_main(raw, [=] {
-					Core::App().domain().activate(raw);
+					Fenix::OpenAccountFromLogin(raw);
 					Local::sync();
 				});
 				return;

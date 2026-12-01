@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "boxes/abstract_box.h"
 #include "boxes/phone_banned_box.h"
 #include "core/application.h"
+#include "fenix/hidden_accounts_box.h"
 #include "window/window_controller.h"
 #include "window/window_session_controller.h"
 #include "countries/countries_instance.h" // Countries::Groups
@@ -213,7 +214,7 @@ void PhoneWidget::submit() {
 			if (raw->mtp().environment() == account().mtp().environment()
 				&& DigitsOnly(session->user()->phone()) == phoneDigits) {
 				crl::on_main(raw, [=] {
-					Core::App().domain().activate(raw);
+					Fenix::OpenAccountFromLogin(raw);
 				});
 				return;
 			}
