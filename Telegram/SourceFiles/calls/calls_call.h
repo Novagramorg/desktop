@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "mtproto/mtproto_auth_key.h"
 #include "webrtc/webrtc_device_resolver.h"
 #include "webrtc/webrtc_system_audio_capture.h"
+#include "fenix/call_record_video_sink.h"
 
 namespace Data {
 class GroupCall;
@@ -229,6 +230,7 @@ public:
 	[[nodiscard]] not_null<Webrtc::VideoTrack*> videoIncoming() const;
 	[[nodiscard]] not_null<Webrtc::VideoTrack*> videoOutgoing() const;
 	[[nodiscard]] std::shared_ptr<Fenix::CallAudioTap> recordTap();
+	[[nodiscard]] std::shared_ptr<Fenix::CallVideoTap> recordVideoTap();
 
 	crl::time getDurationMs() const;
 	float64 getWaitingSoundPeakValue() const;
@@ -398,6 +400,9 @@ private:
 
 	std::unique_ptr<Media::Audio::Track> _waitingTrack;
 	std::shared_ptr<Fenix::CallAudioTap> _recordTap;
+	std::shared_ptr<Fenix::CallVideoTap> _recordVideoTap;
+	std::shared_ptr<Fenix::CallVideoSinkInterface> _recordIncoming;
+	std::shared_ptr<Fenix::CallVideoSinkInterface> _recordOutgoing;
 
 	rpl::lifetime _instanceLifetime;
 	rpl::lifetime _lifetime;

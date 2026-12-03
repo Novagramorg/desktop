@@ -216,6 +216,8 @@ PRIVATE
     editor/scene/scene_text_editing.cpp
     editor/scene/scene_text_editing.h
 
+    fenix/call_record_video_sink.cpp
+    fenix/call_record_video_sink.h
     fenix/voice/voice_call_adm.cpp
     fenix/voice/voice_call_adm.h
 

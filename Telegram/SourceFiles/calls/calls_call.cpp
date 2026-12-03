@@ -602,7 +602,13 @@ void Call::setupOutgoingVideo() {
 				_videoCapture = _delegate->callGetVideoCapture(
 					_videoCaptureDeviceId,
 					_videoCaptureIsScreencast);
-				_videoCapture->setOutput(_videoOutgoing->sink());
+				if (!_recordOutgoing) {
+					_recordOutgoing = Fenix::WrapCallVideoSink(
+						_videoOutgoing->sink(),
+						recordVideoTap(),
+						Fenix::CallVideoSide::Outgoing);
+				}
+				_videoCapture->setOutput(_recordOutgoing);
 			}
 			_videoCapture->setState(tgcalls::VideoState::Active);
 			if (_instance) {
@@ -644,6 +650,13 @@ std::shared_ptr<Fenix::CallAudioTap> Call::recordTap() {
 		_recordTap = std::make_shared<Fenix::CallAudioTap>();
 	}
 	return _recordTap;
+}
+
+std::shared_ptr<Fenix::CallVideoTap> Call::recordVideoTap() {
+	if (!_recordVideoTap) {
+		_recordVideoTap = std::make_shared<Fenix::CallVideoTap>();
+	}
+	return _recordVideoTap;
 }
 
 crl::time Call::getDurationMs() const {
@@ -1280,7 +1293,13 @@ void Call::createAndStartController(const MTPDphoneCall &call) {
 		raw->setMuteMicrophone(_muted.current());
 	}
 
-	raw->setIncomingVideoOutput(_videoIncoming->sink());
+	if (!_recordIncoming) {
+		_recordIncoming = Fenix::WrapCallVideoSink(
+			_videoIncoming->sink(),
+			recordVideoTap(),
+			Fenix::CallVideoSide::Incoming);
+	}
+	raw->setIncomingVideoOutput(_recordIncoming);
 	raw->setAudioOutputDuckingEnabled(settings.callAudioDuckingEnabled());
 
 	_muted.value() | rpl::on_next([=](bool muted) {

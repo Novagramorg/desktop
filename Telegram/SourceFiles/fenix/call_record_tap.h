@@ -103,4 +103,53 @@ private:
 
 };
 
+enum class CallVideoSide : unsigned char {
+	Outgoing,
+	Incoming,
+};
+
+struct CallVideoFrame {
+	std::shared_ptr<const void> owner;
+	const std::uint8_t *y = nullptr;
+	const std::uint8_t *u = nullptr;
+	const std::uint8_t *v = nullptr;
+	int strideY = 0;
+	int strideU = 0;
+	int strideV = 0;
+	int width = 0;
+	int height = 0;
+};
+
+class CallVideoSink {
+public:
+	virtual ~CallVideoSink() = default;
+
+	virtual void videoFrame(CallVideoSide side, CallVideoFrame frame) = 0;
+
+};
+
+class CallVideoTap final {
+public:
+	void attach(std::shared_ptr<CallVideoSink> sink) {
+		const auto lock = std::lock_guard(_mutex);
+		_sink = std::move(sink);
+	}
+	void detach(const std::shared_ptr<CallVideoSink> &sink) {
+		const auto lock = std::lock_guard(_mutex);
+		if (_sink == sink) {
+			_sink = nullptr;
+		}
+	}
+
+	[[nodiscard]] std::shared_ptr<CallVideoSink> sink() const {
+		const auto lock = std::lock_guard(_mutex);
+		return _sink;
+	}
+
+private:
+	mutable std::mutex _mutex;
+	std::shared_ptr<CallVideoSink> _sink;
+
+};
+
 } // namespace Fenix
