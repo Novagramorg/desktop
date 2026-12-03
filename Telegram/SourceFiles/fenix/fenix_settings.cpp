@@ -491,6 +491,73 @@ auto Settings::callVoiceChangerValue() const
 		| rpl::then(_callVoiceChangerChanges.events());
 }
 
+bool Settings::callRecording() const {
+	return _callRecording;
+}
+
+void Settings::setCallRecording(bool value) {
+	if (_callRecording == value) {
+		return;
+	}
+	_callRecording = value;
+	save();
+	_callRecordingChanges.fire_copy(value);
+}
+
+rpl::producer<bool> Settings::callRecordingValue() const {
+	return rpl::single(_callRecording)
+		| rpl::then(_callRecordingChanges.events());
+}
+
+bool Settings::callRecordingAuto() const {
+	return _callRecordingAuto;
+}
+
+void Settings::setCallRecordingAuto(bool value) {
+	if (_callRecordingAuto == value) {
+		return;
+	}
+	_callRecordingAuto = value;
+	save();
+	_callRecordingAutoChanges.fire_copy(value);
+}
+
+rpl::producer<bool> Settings::callRecordingAutoValue() const {
+	return rpl::single(_callRecordingAuto)
+		| rpl::then(_callRecordingAutoChanges.events());
+}
+
+bool Settings::callRecordingWarned() const {
+	return _callRecordingWarned;
+}
+
+void Settings::setCallRecordingWarned(bool value) {
+	if (_callRecordingWarned == value) {
+		return;
+	}
+	_callRecordingWarned = value;
+	save();
+}
+
+int Settings::callRecordingKeepDays() const {
+	return _callRecordingKeepDays;
+}
+
+void Settings::setCallRecordingKeepDays(int days) {
+	days = std::max(days, 0);
+	if (_callRecordingKeepDays == days) {
+		return;
+	}
+	_callRecordingKeepDays = days;
+	save();
+	_callRecordingKeepDaysChanges.fire_copy(days);
+}
+
+rpl::producer<int> Settings::callRecordingKeepDaysValue() const {
+	return rpl::single(_callRecordingKeepDays)
+		| rpl::then(_callRecordingKeepDaysChanges.events());
+}
+
 void Settings::load() {
 	auto file = QFile(FilePath());
 	if (!file.open(QIODevice::ReadOnly)) {
@@ -537,6 +604,12 @@ void Settings::load() {
 	_showSeconds = root.value(u"show_seconds"_q).toBool(false);
 	_voiceChanger = ReadVoiceChanger(root, u"voice_changer_"_q);
 	_callVoiceChanger = ReadVoiceChanger(root, u"voice_changer_call_"_q);
+	_callRecording = root.value(u"call_rec_enabled"_q).toBool(false);
+	_callRecordingAuto = root.value(u"call_rec_auto"_q).toBool(false);
+	_callRecordingWarned = root.value(u"call_rec_warned"_q).toBool(false);
+	_callRecordingKeepDays = std::max(
+		root.value(u"call_rec_keep_days"_q).toInt(0),
+		0);
 }
 
 void Settings::save() {
@@ -563,6 +636,10 @@ void Settings::save() {
 	root.insert(u"show_seconds"_q, _showSeconds);
 	WriteVoiceChanger(root, u"voice_changer_"_q, _voiceChanger);
 	WriteVoiceChanger(root, u"voice_changer_call_"_q, _callVoiceChanger);
+	root.insert(u"call_rec_enabled"_q, _callRecording);
+	root.insert(u"call_rec_auto"_q, _callRecordingAuto);
+	root.insert(u"call_rec_warned"_q, _callRecordingWarned);
+	root.insert(u"call_rec_keep_days"_q, _callRecordingKeepDays);
 
 	const auto path = FilePath();
 	QDir().mkpath(QFileInfo(path).absolutePath());

@@ -3,6 +3,7 @@ This file is part of Novagram Desktop, a fork of Telegram Desktop by Vipads LLC.
 */
 #include "fenix/voice/voice_call_adm.h"
 
+#include "fenix/call_record_tap.h"
 #include "fenix/voice/voice_call.h"
 
 #include <api/make_ref_counted.h>
@@ -26,7 +27,8 @@ class VoiceChangerModule
 public:
 	VoiceChangerModule(
 		webrtc::scoped_refptr<webrtc::AudioDeviceModule> inner,
-		std::shared_ptr<CallVoiceSource> source);
+		std::shared_ptr<CallVoiceSource> source,
+		std::shared_ptr<CallAudioTap> tap);
 	~VoiceChangerModule() override;
 
 	// webrtc::AudioTransport.
@@ -279,6 +281,7 @@ private:
 
 	webrtc::scoped_refptr<webrtc::AudioDeviceModule> _inner;
 	std::atomic<webrtc::AudioTransport*> _transport = nullptr;
+	const std::shared_ptr<CallAudioTap> _tap;
 
 	// The recording thread's own.
 	CallVoiceProcessor _processor;
@@ -288,8 +291,10 @@ private:
 
 VoiceChangerModule::VoiceChangerModule(
 	webrtc::scoped_refptr<webrtc::AudioDeviceModule> inner,
-	std::shared_ptr<CallVoiceSource> source)
+	std::shared_ptr<CallVoiceSource> source,
+	std::shared_ptr<CallAudioTap> tap)
 : _inner(std::move(inner))
+, _tap(std::move(tap))
 , _processor(std::move(source)) {
 }
 
@@ -378,13 +383,22 @@ int32_t VoiceChangerModule::RecordedDataIsAvailable(
 	if (!transport) {
 		return 0;
 	}
-	return transport->RecordedDataIsAvailable(
-		changed(
-			audioSamples,
+	const auto samples = changed(
+		audioSamples,
+		nSamples,
+		nBytesPerSample,
+		nChannels,
+		samplesPerSec);
+	if (_tap) {
+		_tap->microphone(
+			samples,
 			nSamples,
 			nBytesPerSample,
 			nChannels,
-			samplesPerSec),
+			samplesPerSec);
+	}
+	return transport->RecordedDataIsAvailable(
+		samples,
 		nSamples,
 		nBytesPerSample,
 		nChannels,
@@ -414,7 +428,7 @@ int32_t VoiceChangerModule::NeedMorePlayData(
 		*ntp_time_ms = -1;
 		return 0;
 	}
-	return transport->NeedMorePlayData(
+	const auto result = transport->NeedMorePlayData(
 		nSamples,
 		nBytesPerSample,
 		nChannels,
@@ -423,6 +437,15 @@ int32_t VoiceChangerModule::NeedMorePlayData(
 		nSamplesOut,
 		elapsed_time_ms,
 		ntp_time_ms);
+	if (_tap) {
+		_tap->playout(
+			audioSamples,
+			nSamples,
+			nBytesPerSample,
+			nChannels,
+			samplesPerSec);
+	}
+	return result;
 }
 
 void VoiceChangerModule::PullRenderData(
@@ -449,8 +472,9 @@ void VoiceChangerModule::PullRenderData(
 
 AudioDeviceModuleCreator WrapCallAudioDeviceModule(
 		AudioDeviceModuleCreator creator,
-		std::shared_ptr<CallVoiceSource> source) {
-	if (!creator || !source) {
+		std::shared_ptr<CallVoiceSource> source,
+		std::shared_ptr<CallAudioTap> tap) {
+	if (!creator || (!source && !tap)) {
 		return creator;
 	}
 	return [=](webrtc::TaskQueueFactory *factory)
@@ -461,7 +485,8 @@ AudioDeviceModuleCreator WrapCallAudioDeviceModule(
 		}
 		return rtc::make_ref_counted<VoiceChangerModule>(
 			std::move(inner),
-			source);
+			source,
+			tap);
 	};
 }
 

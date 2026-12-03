@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_photo_media.h"
 #include "data/data_cloud_file.h"
 #include "data/data_changes.h"
+#include "fenix/call_recording_button.h"
 #include "fenix/voice/voice_changer.h"
 #include "calls/group/calls_group_common.h"
 #include "calls/group/calls_group_invite_controller.h"
@@ -70,6 +71,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "webrtc/webrtc_video_track.h"
 #include "styles/style_calls.h"
 #include "styles/style_chat_helpers.h"
+#include "styles/style_fenix.h"
 
 #include <QtWidgets/QApplication>
 #include <QtGui/QWindow>
@@ -335,6 +337,9 @@ void Panel::initWindow() {
 				&& QRect(
 					_voiceChanger->mapTo(widget().get(), QPoint()),
 					_voiceChanger->size()).contains(widgetPoint))
+			|| (_record
+				&& !_record->isHidden()
+				&& _record->geometry().contains(widgetPoint))
 			|| QRect(
 				(widget()->width() - buttonsWidth) / 2,
 				_answerHangupRedial->y(),
@@ -417,6 +422,15 @@ void Panel::initControls() {
 	) | rpl::skip(1) | rpl::on_next([=] {
 		updateControlsGeometry();
 	}, _voiceChanger->lifetime());
+
+	_record = base::make_unique_q<Fenix::CallRecordButton>(
+		widget(),
+		[=] { return _call; },
+		uiShow());
+	_record->shownValue(
+	) | rpl::skip(1) | rpl::on_next([=] {
+		updateControlsGeometry();
+	}, _record->lifetime());
 
 	for (const auto &button : bottomButtons()) {
 		setupButtonTooltip(button);
@@ -913,6 +927,9 @@ void Panel::reinitWithCall(Call *call) {
 	}
 	_mute->raise();
 	_addPeople->raise();
+	if (_record) {
+		_record->raise();
+	}
 
 	_incoming->widget()->lower();
 }
@@ -1051,6 +1068,9 @@ void Panel::showControls() {
 	_pinOnTop->setVisible(!_fullScreenOrMaximized.current());
 	if (_voiceChanger) {
 		_voiceChanger->show();
+	}
+	if (_record) {
+		_record->refresh();
 	}
 	if (_rateCall) {
 		hideControlsForRating();
@@ -1449,9 +1469,20 @@ void Panel::updateControlsGeometry() {
 	}
 	const auto innerHeight = std::max(widget()->height(), st::callHeightMin);
 	const auto innerWidth = widget()->width() - 2 * st::callInnerPadding;
+	const auto recordTop = st::callFingerprintTop
+		+ (_fingerprint
+			? (_fingerprint->height() + st::novagramCallRecordSkip)
+			: 0);
+	if (_record) {
+		_record->moveToLeft(
+			(widget()->width() - _record->width()) / 2,
+			recordTop);
+		_record->setControlsShown(shown);
+	}
 	const auto availableTop = st::callFingerprintTop
 		+ (_fingerprint ? _fingerprint->height() : 0)
-		+ st::callFingerprintBottom;
+		+ st::callFingerprintBottom
+		+ (_record ? _record->space() : 0);
 	const auto available = widget()->height()
 		- st::callBottomControlsHeight
 		- availableTop;

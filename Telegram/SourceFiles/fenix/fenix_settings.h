@@ -165,6 +165,21 @@ public:
 	[[nodiscard]] auto callVoiceChangerValue() const
 		-> rpl::producer<VoiceChangerChoice>;
 
+	[[nodiscard]] bool callRecording() const;
+	void setCallRecording(bool value);
+	[[nodiscard]] rpl::producer<bool> callRecordingValue() const;
+
+	[[nodiscard]] bool callRecordingAuto() const;
+	void setCallRecordingAuto(bool value);
+	[[nodiscard]] rpl::producer<bool> callRecordingAutoValue() const;
+
+	[[nodiscard]] bool callRecordingWarned() const;
+	void setCallRecordingWarned(bool value);
+
+	[[nodiscard]] int callRecordingKeepDays() const;
+	void setCallRecordingKeepDays(int days);
+	[[nodiscard]] rpl::producer<int> callRecordingKeepDaysValue() const;
+
 private:
 	Settings();
 	~Settings() = default;
@@ -230,6 +245,14 @@ private:
 
 	VoiceChangerChoice _callVoiceChanger;
 	rpl::event_stream<VoiceChangerChoice> _callVoiceChangerChanges;
+
+	bool _callRecording = false;
+	rpl::event_stream<bool> _callRecordingChanges;
+	bool _callRecordingAuto = false;
+	rpl::event_stream<bool> _callRecordingAutoChanges;
+	bool _callRecordingWarned = false;
+	int _callRecordingKeepDays = 0;
+	rpl::event_stream<int> _callRecordingKeepDaysChanges;
 };
 
 [[nodiscard]] inline Settings &Get() {

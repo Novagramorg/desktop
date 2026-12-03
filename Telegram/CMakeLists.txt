@@ -1024,6 +1024,13 @@ PRIVATE
     fenix/auto_text.h
     fenix/auto_text_box.cpp
     fenix/auto_text_box.h
+    fenix/call_record_tap.h
+    fenix/call_recorder.cpp
+    fenix/call_recorder.h
+    fenix/call_recording.cpp
+    fenix/call_recording.h
+    fenix/call_recording_button.cpp
+    fenix/call_recording_button.h
     fenix/chat_lock.cpp
     fenix/chat_lock.h
     fenix/chat_lock_box.cpp
@@ -1061,6 +1068,8 @@ PRIVATE
     fenix/sections/edit_history_section.h
     fenix/sections/deleted_messages_section.cpp
     fenix/sections/deleted_messages_section.h
+    fenix/sections/settings_call_recording.cpp
+    fenix/sections/settings_call_recording.h
     history/admin_log/history_admin_log_filter.cpp
     history/admin_log/history_admin_log_filter.h
     history/admin_log/history_admin_log_inner.cpp

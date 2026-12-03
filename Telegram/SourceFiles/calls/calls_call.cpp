@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_group_call.h"
 #include "data/data_session.h"
 #include "data/data_user.h"
+#include "fenix/call_record_tap.h"
 #include "fenix/voice/voice_call_adm.h"
 #include "fenix/voice/voice_changer.h"
 #include "lang/lang_keys.h"
@@ -638,6 +639,13 @@ not_null<Webrtc::VideoTrack*> Call::videoOutgoing() const {
 	return _videoOutgoing.get();
 }
 
+std::shared_ptr<Fenix::CallAudioTap> Call::recordTap() {
+	if (!_recordTap) {
+		_recordTap = std::make_shared<Fenix::CallAudioTap>();
+	}
+	return _recordTap;
+}
+
 crl::time Call::getDurationMs() const {
 	return _startTime ? (crl::now() - _startTime) : 0;
 }
@@ -1218,7 +1226,8 @@ void Call::createAndStartController(const MTPDphoneCall &call) {
 		// for calls, for as long as this controller lives.
 		.createAudioDeviceModule = Fenix::Voice::WrapCallAudioDeviceModule(
 			Webrtc::AudioDeviceModuleCreator(saveSetDeviceIdCallback),
-			Fenix::Voice::TrackCallVoice(_instanceLifetime)),
+			Fenix::Voice::TrackCallVoice(_instanceLifetime),
+			recordTap()),
 	};
 	if (Logs::DebugEnabled()) {
 		const auto callLogFolder = cWorkingDir() + u"DebugLogs"_q;

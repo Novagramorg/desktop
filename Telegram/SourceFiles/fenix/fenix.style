@@ -94,3 +94,9 @@ novagramCallVoice: IconButton(callPinOnTop) {
 	iconOver: icon {{ "voice_lock/voice_changer-16x16", callNameFg, point(10px, 4px) }};
 }
 novagramCallVoiceOn: icon {{ "voice_lock/voice_changer-16x16", groupCallActiveFg, point(10px, 4px) }};
+novagramCallRecordHeight: 28px;
+novagramCallRecordPadding: 11px;
+novagramCallRecordDot: 8px;
+novagramCallRecordGap: 6px;
+novagramCallRecordSkip: 8px;
+novagramCallRecordFont: font(13px semibold);

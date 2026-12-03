@@ -39,6 +39,10 @@ class VideoTrack;
 struct DeviceResolvedId;
 } // namespace Webrtc
 
+namespace Fenix {
+class CallAudioTap;
+} // namespace Fenix
+
 namespace Calls {
 
 struct StartConferenceInfo;
@@ -224,6 +228,7 @@ public:
 
 	[[nodiscard]] not_null<Webrtc::VideoTrack*> videoIncoming() const;
 	[[nodiscard]] not_null<Webrtc::VideoTrack*> videoOutgoing() const;
+	[[nodiscard]] std::shared_ptr<Fenix::CallAudioTap> recordTap();
 
 	crl::time getDurationMs() const;
 	float64 getWaitingSoundPeakValue() const;
@@ -392,6 +397,7 @@ private:
 	const std::unique_ptr<Webrtc::VideoTrack> _videoOutgoing;
 
 	std::unique_ptr<Media::Audio::Track> _waitingTrack;
+	std::shared_ptr<Fenix::CallAudioTap> _recordTap;
 
 	rpl::lifetime _instanceLifetime;
 	rpl::lifetime _lifetime;

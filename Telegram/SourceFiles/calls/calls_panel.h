@@ -55,6 +55,10 @@ namespace Ui::Platform {
 struct SeparateTitleControls;
 } // namespace Ui::Platform
 
+namespace Fenix {
+class CallRecordButton;
+} // namespace Fenix
+
 namespace style {
 struct CallSignalBars;
 struct CallBodyLayout;
@@ -210,6 +214,7 @@ private:
 	base::unique_qptr<Ui::IconButton> _pinOnTop;
 	// Novagram voice changer, next to "pin on top".
 	base::unique_qptr<Ui::IconButton> _voiceChanger;
+	base::unique_qptr<Fenix::CallRecordButton> _record;
 	object_ptr<Ui::ImportantTooltip> _buttonTooltip = { nullptr };
 	QPointer<Ui::CallButton> _buttonTooltipFor;
 	bool _buttonLabelsShown = true;

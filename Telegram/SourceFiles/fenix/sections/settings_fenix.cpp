@@ -3,6 +3,7 @@ This file is part of Novagram Desktop, a fork of Telegram Desktop by Vipads LLC.
 */
 #include "fenix/sections/settings_fenix.h"
 
+#include "fenix/sections/settings_call_recording.h"
 #include "fenix/fenix_settings.h"
 #include "fenix/admin_folders.h"
 #include "fenix/fenix_deep_links.h"
@@ -395,6 +396,39 @@ void BuildVoiceChangerRows(SectionBuilder &builder) {
 	builder.addDividerText(tr::lng_fenix_voice_changer_about());
 }
 
+void BuildCallRecordingRows(SectionBuilder &builder) {
+	const auto controller = builder.controller();
+	const auto showOther = builder.showOther();
+
+	builder.addSkip();
+	builder.addSubsectionTitle(tr::lng_fenix_voice_changer_calls());
+
+	const auto id = ControlId(u"call_recording_section"_q);
+	const auto button = builder.addButton({
+		.id = id,
+		.title = tr::lng_fenix_callrec(),
+		.icon = { &st::menuIconPhone },
+		.label = Fenix::Get().callRecordingValue(
+		) | rpl::map([](bool on) {
+			return on
+				? tr::lng_fenix_callrec_on(tr::now)
+				: tr::lng_fenix_callrec_off(tr::now);
+		}),
+		.onClick = [=] {
+			if (showOther) {
+				showOther(CallRecordingId());
+			}
+		},
+		.keywords = { u"call"_q, u"record"_q, u"recording"_q },
+	});
+	if (button && controller) {
+		Fenix::SetupCopyDeepLink(button, controller, FenixId(), id);
+	}
+
+	builder.addSkip();
+	builder.addDividerText(tr::lng_fenix_callrec_about());
+}
+
 void FenixAutoAnswerTextBox(not_null<Ui::GenericBox*> box) {
 	box->setTitle(tr::lng_fenix_auto_answer_text());
 
@@ -783,6 +817,7 @@ const auto kMeta = BuildHelper({
 	BuildInterfaceRows(builder);
 	BuildConfirmSendRows(builder);
 	BuildVoiceChangerRows(builder);
+	BuildCallRecordingRows(builder);
 	BuildAutoAnswerRows(builder);
 	BuildMessageReminderRows(builder);
 	BuildChatLockRows(builder);

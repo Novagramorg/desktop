@@ -17,6 +17,10 @@ template <class T>
 class scoped_refptr;
 } // namespace webrtc
 
+namespace Fenix {
+class CallAudioTap;
+} // namespace Fenix
+
 namespace Fenix::Voice {
 
 class CallVoiceSource;
@@ -30,6 +34,7 @@ using AudioDeviceModuleCreator = std::function<
 // sound, when shared) passes as it is.
 [[nodiscard]] AudioDeviceModuleCreator WrapCallAudioDeviceModule(
 	AudioDeviceModuleCreator creator,
-	std::shared_ptr<CallVoiceSource> source);
+	std::shared_ptr<CallVoiceSource> source,
+	std::shared_ptr<CallAudioTap> tap = nullptr);
 
 } // namespace Fenix::Voice
