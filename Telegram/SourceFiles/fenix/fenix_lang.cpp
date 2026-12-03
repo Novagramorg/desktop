@@ -250,7 +250,7 @@ const Table &Uzbek() {
 		{ u"lng_fenix_about_email_copied"_q, u"Email nusxalandi"_q },
 		{ u"lng_fenix_about_company_text"_q, u"VipAds LLC · 2022-yilda tashkil topgan · Oʻzbekiston Respublikasi. Biz — Oʻzbekistonda rasmiy roʻyxatdan oʻtgan texnologiya kompaniyasimiz. Odamlarga tez, xavfsiz va qulay muloqotni taqdim etuvchi Novagram ilovasini ishlab chiqqanmiz."_q },
 		{ u"lng_fenix_callrec"_q, u"Qoʻngʻiroqni yozib olish"_q },
-		{ u"lng_fenix_callrec_about"_q, u"Ovozli va video qoʻngʻiroqlarga «Yozish» tugmasini qoʻshadi. Faqat ovoz yozib olinadi."_q },
+		{ u"lng_fenix_callrec_about"_q, u"Ovozli va video qoʻngʻiroqlarga «Yozish» tugmasini qoʻshadi."_q },
 		{ u"lng_fenix_callrec_auto"_q, u"Har bir qoʻngʻiroqni avtomatik yozib olish"_q },
 		{ u"lng_fenix_callrec_record"_q, u"Yozish"_q },
 		{ u"lng_fenix_callrec_stop"_q, u"Yozishni toʻxtatish"_q },
@@ -275,6 +275,10 @@ const Table &Uzbek() {
 		{ u"lng_fenix_callrec_save_failed"_q, u"Yozuvni saqlab boʻlmadi"_q },
 		{ u"lng_fenix_callrec_on"_q, u"Yoqilgan"_q },
 		{ u"lng_fenix_callrec_off"_q, u"Oʻchirilgan"_q },
+		{ u"lng_fenix_callrec_quality"_q, u"Video sifati"_q },
+		{ u"lng_fenix_callrec_quality_audio"_q, u"Faqat ovoz"_q },
+		{ u"lng_fenix_callrec_quality_saver"_q, u"Batareyani tejash (15 kadr/s)"_q },
+		{ u"lng_fenix_callrec_quality_high"_q, u"Yuqori sifat (30 kadr/s)"_q },
 	};
 	return data;
 }
@@ -521,7 +525,7 @@ const Table &Russian() {
 		{ u"lng_fenix_about_email_copied"_q, u"Эл. почта скопирована"_q },
 		{ u"lng_fenix_about_company_text"_q, u"VipAds LLC · Основана в 2022 году · Республика Узбекистан. Официально зарегистрированная в Узбекистане технологическая компания. Мы создали Novagram, чтобы общение было быстрым, безопасным и удобным."_q },
 		{ u"lng_fenix_callrec"_q, u"Запись звонков"_q },
-		{ u"lng_fenix_callrec_about"_q, u"Добавляет в аудио- и видеозвонки кнопку «Запись». Записывается только звук."_q },
+		{ u"lng_fenix_callrec_about"_q, u"Добавляет в аудио- и видеозвонки кнопку «Запись»."_q },
 		{ u"lng_fenix_callrec_auto"_q, u"Записывать каждый звонок автоматически"_q },
 		{ u"lng_fenix_callrec_record"_q, u"Запись"_q },
 		{ u"lng_fenix_callrec_stop"_q, u"Остановить запись"_q },
@@ -546,6 +550,10 @@ const Table &Russian() {
 		{ u"lng_fenix_callrec_save_failed"_q, u"Не удалось сохранить запись"_q },
 		{ u"lng_fenix_callrec_on"_q, u"Вкл."_q },
 		{ u"lng_fenix_callrec_off"_q, u"Выкл."_q },
+		{ u"lng_fenix_callrec_quality"_q, u"Качество видео"_q },
+		{ u"lng_fenix_callrec_quality_audio"_q, u"Только звук"_q },
+		{ u"lng_fenix_callrec_quality_saver"_q, u"Экономия заряда (15 кадр/с)"_q },
+		{ u"lng_fenix_callrec_quality_high"_q, u"Высокое (30 кадр/с)"_q },
 	};
 	return data;
 }

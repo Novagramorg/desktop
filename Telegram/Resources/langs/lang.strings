@@ -9456,7 +9456,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_fenix_hidden_list_about" = "Click: open the account. Right-click: show it in the list again.";
 "lng_fenix_hidden_lock" = "Lock hidden accounts";
 "lng_fenix_callrec" = "Call recording";
-"lng_fenix_callrec_about" = "Adds a Record button to voice and video calls. Only the sound is recorded.";
+"lng_fenix_callrec_about" = "Adds a Record button to voice and video calls.";
 "lng_fenix_callrec_auto" = "Record every call automatically";
 "lng_fenix_callrec_record" = "Record";
 "lng_fenix_callrec_stop" = "Stop recording";
@@ -9481,6 +9481,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_fenix_callrec_save_failed" = "Couldn't save the recording";
 "lng_fenix_callrec_on" = "On";
 "lng_fenix_callrec_off" = "Off";
+"lng_fenix_callrec_quality" = "Video quality";
+"lng_fenix_callrec_quality_audio" = "Audio only";
+"lng_fenix_callrec_quality_saver" = "Battery saver (15 fps)";
+"lng_fenix_callrec_quality_high" = "High (30 fps)";
 "lng_fenix_features_keywords" = "ghost,stealth,offline,fenix";
 "lng_fenix_bot_login" = "Log in with bot token";
 "lng_fenix_bot_token" = "Bot token";

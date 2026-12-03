@@ -52,6 +52,11 @@ namespace {
 using namespace Builder;
 
 constexpr auto kKeepOptions = std::array{ 0, 7, 30, 90 };
+constexpr auto kQualityOptions = std::array{
+	Fenix::CallRecordingQuality::Audio,
+	Fenix::CallRecordingQuality::Saver,
+	Fenix::CallRecordingQuality::High,
+};
 
 [[nodiscard]] QString ControlId(const QString &name) {
 	return u"novagram/"_q + name;
@@ -81,6 +86,38 @@ void KeepBox(not_null<Ui::GenericBox*> box) {
 	}
 	group->setChangedCallback([=](int days) {
 		Fenix::Get().setCallRecordingKeepDays(days);
+		box->closeBox();
+	});
+	box->addButton(tr::lng_cancel(), [=] { box->closeBox(); });
+}
+
+[[nodiscard]] QString QualityText(Fenix::CallRecordingQuality quality) {
+	switch (quality) {
+	case Fenix::CallRecordingQuality::Audio:
+		return tr::lng_fenix_callrec_quality_audio(tr::now);
+	case Fenix::CallRecordingQuality::High:
+		return tr::lng_fenix_callrec_quality_high(tr::now);
+	case Fenix::CallRecordingQuality::Saver:
+		break;
+	}
+	return tr::lng_fenix_callrec_quality_saver(tr::now);
+}
+
+void QualityBox(not_null<Ui::GenericBox*> box) {
+	box->setTitle(tr::lng_fenix_callrec_quality());
+
+	const auto group = std::make_shared<Ui::RadiobuttonGroup>(
+		int(Fenix::Get().callRecordingQuality()));
+	for (const auto quality : kQualityOptions) {
+		box->addRow(object_ptr<Ui::Radiobutton>(
+			box,
+			group,
+			int(quality),
+			QualityText(quality)));
+	}
+	group->setChangedCallback([=](int value) {
+		Fenix::Get().setCallRecordingQuality(
+			Fenix::CallRecordingQuality(value));
 		box->closeBox();
 	});
 	box->addButton(tr::lng_cancel(), [=] { box->closeBox(); });
@@ -131,6 +168,20 @@ void BuildCallRecordingRows(SectionBuilder &builder) {
 			Fenix::Get().callRecordingAutoValue(),
 			forced->events()),
 		.keywords = { u"call"_q, u"record"_q, u"automatic"_q },
+		.shown = Fenix::Get().callRecordingValue(),
+	});
+	builder.addButton({
+		.id = ControlId(u"call_recording_quality"_q),
+		.title = tr::lng_fenix_callrec_quality(),
+		.icon = { &st::menuIconVideoChat },
+		.label = Fenix::Get().callRecordingQualityValue(
+		) | rpl::map(QualityText),
+		.onClick = [=] {
+			if (controller) {
+				controller->show(Box(QualityBox));
+			}
+		},
+		.keywords = { u"call"_q, u"record"_q, u"video"_q, u"quality"_q },
 		.shown = Fenix::Get().callRecordingValue(),
 	});
 	builder.addSkip();
@@ -287,7 +338,10 @@ RecordingRow::RecordingRow(
 	Ui::EmptyUserpic::UserpicColor(
 		Ui::EmptyUserpic::ColorIndex(NameHash(_file.name))),
 	_file.name)
-, _status(QLocale().toString(_file.date.time(), QLocale::ShortFormat)
+, _status((_file.video
+		? (tr::lng_in_dlg_video(tr::now) + u" · "_q)
+		: QString())
+	+ QLocale().toString(_file.date.time(), QLocale::ShortFormat)
 	+ u" · "_q
 	+ Ui::FormatDurationText(_file.duration / 1000)
 	+ u" · "_q
@@ -359,9 +413,9 @@ private:
 	void setupContent();
 	void reload();
 	void fill(const std::vector<Fenix::CallRecordingFile> &list);
-	void showMenu(const QString &path);
+	void showMenu(const QString &path, bool video);
 	void confirmDelete(std::vector<QString> paths, QString text);
-	void saveAs(const QString &path);
+	void saveAs(const QString &path, bool video);
 	void sendToSaved(const QString &path);
 
 	Ui::VerticalLayout *_content = nullptr;
@@ -461,23 +515,24 @@ void CallRecordingsSection::fill(
 			file,
 			FindUser(file)));
 		const auto path = file.path;
+		const auto video = file.video;
 		row->setClickedCallback([=] {
-			showMenu(path);
+			showMenu(path, video);
 		});
 	}
 	Ui::AddSkip(_content);
 	_content->resizeToWidth(width());
 }
 
-void CallRecordingsSection::showMenu(const QString &path) {
+void CallRecordingsSection::showMenu(const QString &path, bool video) {
 	_menu = base::make_unique_q<Ui::PopupMenu>(
 		this,
 		st::popupMenuWithIcons);
 	_menu->addAction(tr::lng_fenix_callrec_play(tr::now), [=] {
 		File::Launch(path);
-	}, &st::menuIconUnmute);
+	}, video ? &st::menuIconVideoChat : &st::menuIconUnmute);
 	_menu->addAction(tr::lng_context_save_file(tr::now), [=] {
-		saveAs(path);
+		saveAs(path, video);
 	}, &st::menuIconDownload);
 	_menu->addAction(tr::lng_fenix_callrec_send_saved(tr::now), [=] {
 		sendToSaved(path);
@@ -502,7 +557,7 @@ void CallRecordingsSection::confirmDelete(
 	}));
 }
 
-void CallRecordingsSection::saveAs(const QString &path) {
+void CallRecordingsSection::saveAs(const QString &path, bool video) {
 	const auto name = QFileInfo(path).fileName();
 	const auto folder = cDialogLastPath();
 	const auto initial = folder.isEmpty()
@@ -510,8 +565,9 @@ void CallRecordingsSection::saveAs(const QString &path) {
 		: QDir(folder).absoluteFilePath(name);
 	FileDialog::GetWritePath(
 		this,
-		tr::lng_save_audio_file(tr::now),
-		u"Audio (*.m4a);;"_q + FileDialog::AllFilesFilter(),
+		video ? tr::lng_save_video(tr::now) : tr::lng_save_audio_file(tr::now),
+		(video ? u"Video (*.mp4);;"_q : u"Audio (*.m4a);;"_q)
+			+ FileDialog::AllFilesFilter(),
 		initial,
 		crl::guard(this, [=](QString &&result) {
 			if (result.isEmpty()
