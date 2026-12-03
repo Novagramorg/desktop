@@ -35,6 +35,8 @@ constexpr auto kChannels = 1;
 constexpr auto kAdtsHeader = 7;
 constexpr auto kAdtsMaxLength = (1 << 13) - 1;
 constexpr auto kFlushEach = 50;
+constexpr auto kLastVideoFrame = crl::time(100);
+constexpr auto kVideoTimeBase = AVRational{ 1, 1000 };
 constexpr auto kAdtsRates = std::array<int, 13>{
 	96000,
 	88200,
@@ -242,6 +244,225 @@ struct FileWriteWrap {
 	}
 };
 
+[[nodiscard]] bool ValidAdts(const AdtsFrame &frame) {
+	return (frame.rateIndex < int(kAdtsRates.size()))
+		&& (frame.channels >= 1)
+		&& (frame.channels <= 2);
+}
+
+[[nodiscard]] bool SameAdts(const AdtsFrame &a, const AdtsFrame &b) {
+	return (a.profile == b.profile)
+		&& (a.rateIndex == b.rateIndex)
+		&& (a.channels == b.channels);
+}
+
+[[nodiscard]] AVStream *AddAacStream(
+		not_null<AVFormatContext*> format,
+		const AdtsFrame &frame) {
+	const auto out = avformat_new_stream(format, nullptr);
+	if (!out) {
+		FFmpeg::LogError("avformat_new_stream", "AAC");
+		return nullptr;
+	}
+	const auto rate = kAdtsRates[frame.rateIndex];
+	const auto parameters = out->codecpar;
+	parameters->codec_type = AVMEDIA_TYPE_AUDIO;
+	parameters->codec_id = AV_CODEC_ID_AAC;
+	parameters->sample_rate = rate;
+	parameters->frame_size = kAacFrame;
+	av_channel_layout_default(&parameters->ch_layout, frame.channels);
+	parameters->extradata = static_cast<uint8_t*>(
+		av_mallocz(2 + AV_INPUT_BUFFER_PADDING_SIZE));
+	if (!parameters->extradata) {
+		return nullptr;
+	}
+	parameters->extradata_size = 2;
+	const auto config = ((frame.profile + 1) << 11)
+		| (frame.rateIndex << 7)
+		| (frame.channels << 3);
+	parameters->extradata[0] = uint8_t(config >> 8);
+	parameters->extradata[1] = uint8_t(config & 0xFF);
+	out->time_base = AVRational{ 1, rate };
+	return out;
+}
+
+[[nodiscard]] AVStream *AddH264Stream(
+		not_null<AVFormatContext*> format,
+		const CallVideoStream &video) {
+	const auto out = avformat_new_stream(format, nullptr);
+	if (!out) {
+		FFmpeg::LogError("avformat_new_stream", "H264");
+		return nullptr;
+	}
+	const auto &extradata = video.extradata();
+	const auto parameters = out->codecpar;
+	parameters->codec_type = AVMEDIA_TYPE_VIDEO;
+	parameters->codec_id = AV_CODEC_ID_H264;
+	parameters->format = AV_PIX_FMT_YUV420P;
+	parameters->width = video.size().width();
+	parameters->height = video.size().height();
+	parameters->color_range = AVCOL_RANGE_MPEG;
+	parameters->color_primaries = AVCOL_PRI_SMPTE170M;
+	parameters->color_trc = AVCOL_TRC_SMPTE170M;
+	parameters->color_space = AVCOL_SPC_SMPTE170M;
+	parameters->extradata = static_cast<uint8_t*>(av_mallocz(
+		extradata.size() + AV_INPUT_BUFFER_PADDING_SIZE));
+	if (!parameters->extradata) {
+		return nullptr;
+	}
+	parameters->extradata_size = extradata.size();
+	memcpy(parameters->extradata, extradata.constData(), extradata.size());
+	out->time_base = kVideoTimeBase;
+	return out;
+}
+
+[[nodiscard]] bool WritePacket(
+		not_null<AVFormatContext*> format,
+		not_null<AVPacket*> packet,
+		not_null<AVStream*> out,
+		const QByteArray &data,
+		std::int64_t pts,
+		std::int64_t duration,
+		AVRational timeBase,
+		bool key) {
+	const auto size = int(data.size());
+	auto error = FFmpeg::AvErrorWrap(av_new_packet(packet, size));
+	if (error) {
+		FFmpeg::LogError("av_new_packet", error);
+		return false;
+	}
+	memcpy(packet->data, data.constData(), size);
+	packet->pts = packet->dts = pts;
+	packet->duration = duration;
+	packet->flags = key ? AV_PKT_FLAG_KEY : 0;
+	packet->stream_index = out->index;
+	av_packet_rescale_ts(packet, timeBase, out->time_base);
+	error = FFmpeg::AvErrorWrap(av_interleaved_write_frame(format, packet));
+	if (error) {
+		av_packet_unref(packet);
+		FFmpeg::LogError("av_interleaved_write_frame", error);
+		return false;
+	}
+	return true;
+}
+
+[[nodiscard]] crl::time Mux(
+		const QString &streamPath,
+		const QString &targetPath,
+		CallVideoStream *video,
+		CallVideoPacket next) {
+	auto stream = QFile(streamPath);
+	if (!stream.open(QIODevice::ReadOnly)) {
+		return 0;
+	}
+	auto frame = AdtsFrame();
+	if (!ReadAdtsFrame(stream, frame) || !ValidAdts(frame)) {
+		return CallRecorder::kNoAudio;
+	}
+	const auto first = frame;
+	const auto rate = kAdtsRates[first.rateIndex];
+
+	const auto temporary = targetPath + u".part"_q;
+	auto target = QFile(temporary);
+	if (!target.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+		return 0;
+	}
+	const auto fail = [&] {
+		target.close();
+		QFile::remove(temporary);
+		return crl::time(0);
+	};
+	auto wrap = FileWriteWrap{ .file = &target };
+	auto format = FFmpeg::MakeWriteFormatPointer(
+		static_cast<void*>(&wrap),
+		nullptr,
+		&FileWriteWrap::Write,
+		&FileWriteWrap::Seek,
+		"mp4"_q);
+	if (!format) {
+		return fail();
+	}
+	const auto audio = AddAacStream(format.get(), first);
+	const auto picture = video
+		? AddH264Stream(format.get(), *video)
+		: nullptr;
+	if (!audio || (video && !picture)) {
+		return fail();
+	}
+	auto error = FFmpeg::AvErrorWrap(avformat_write_header(
+		format.get(),
+		nullptr));
+	if (error) {
+		FFmpeg::LogError("avformat_write_header", error);
+		return fail();
+	}
+	auto packet = av_packet_alloc();
+	if (!packet) {
+		return fail();
+	}
+	const auto guard = gsl::finally([&] {
+		av_packet_free(&packet);
+	});
+	auto count = std::int64_t(0);
+	auto hasAudio = true;
+	auto hasVideo = (picture != nullptr);
+	while (hasAudio || hasVideo) {
+		const auto audioFirst = hasAudio
+			&& (!hasVideo
+				|| (count * kAacFrame * 1000 <= next.pts * rate));
+		if (audioFirst) {
+			if (!WritePacket(
+					format.get(),
+					packet,
+					audio,
+					frame.payload,
+					count * kAacFrame,
+					kAacFrame,
+					AVRational{ 1, rate },
+					true)) {
+				return fail();
+			}
+			++count;
+			hasAudio = ReadAdtsFrame(stream, frame) && SameAdts(frame, first);
+			continue;
+		}
+		auto following = CallVideoPacket();
+		const auto more = video->read(following);
+		if (more && following.pts <= next.pts) {
+			following.pts = next.pts + 1;
+		}
+		if (!WritePacket(
+				format.get(),
+				packet,
+				picture,
+				next.data,
+				next.pts,
+				more ? (following.pts - next.pts) : kLastVideoFrame,
+				kVideoTimeBase,
+				next.key)) {
+			return fail();
+		}
+		next = std::move(following);
+		hasVideo = more;
+	}
+
+	error = FFmpeg::AvErrorWrap(av_write_trailer(format.get()));
+	if (error) {
+		FFmpeg::LogError("av_write_trailer", error);
+		return fail();
+	}
+	format = nullptr;
+	if (!target.flush() || target.error() != QFileDevice::NoError) {
+		return fail();
+	}
+	target.close();
+	if (!QFile::rename(temporary, targetPath)) {
+		QFile::remove(temporary);
+		return 0;
+	}
+	return crl::time(count * kAacFrame * 1000 / rate);
+}
+
 } // namespace
 
 class CallRecorder::Mixer final : public CallAudioSink {
@@ -329,7 +550,10 @@ public:
 		QString streamPath,
 		QString targetPath,
 		Fn<void()> broken,
-		Fn<void(crl::time)> saved);
+		Fn<void(QString, crl::time)> saved,
+		std::shared_ptr<CallVideoRecorder> video,
+		QString videoStreamPath,
+		QString videoTargetPath);
 
 	void stop(Fn<void(CallRecorderResult)> done);
 
@@ -347,7 +571,10 @@ private:
 	const QString _streamPath;
 	const QString _targetPath;
 	const Fn<void()> _broken;
-	const Fn<void(crl::time)> _saved;
+	const Fn<void(QString, crl::time)> _saved;
+	const std::shared_ptr<CallVideoRecorder> _video;
+	const QString _videoStreamPath;
+	const QString _videoTargetPath;
 	QFile _file;
 	FFmpeg::CodecPointer _codec;
 	FFmpeg::FramePointer _frame;
@@ -367,12 +594,18 @@ CallRecorder::Encoder::Encoder(
 	QString streamPath,
 	QString targetPath,
 	Fn<void()> broken,
-	Fn<void(crl::time)> saved)
+	Fn<void(QString, crl::time)> saved,
+	std::shared_ptr<CallVideoRecorder> video,
+	QString videoStreamPath,
+	QString videoTargetPath)
 : _mixer(std::move(mixer))
 , _streamPath(std::move(streamPath))
 , _targetPath(std::move(targetPath))
 , _broken(std::move(broken))
 , _saved(std::move(saved))
+, _video(std::move(video))
+, _videoStreamPath(std::move(videoStreamPath))
+, _videoTargetPath(std::move(videoTargetPath))
 , _timer(weak, [=] { tick(); }) {
 	if (open()) {
 		_timer.callOnce(kTick);
@@ -440,6 +673,9 @@ void CallRecorder::Encoder::tick() {
 			return;
 		}
 		_startedAt = now;
+		if (_video) {
+			_video->setTimeline(now);
+		}
 	}
 	// WHY: the two sides arrive on their own threads with some jitter, so
 	// the file runs a little behind real time and a late buffer still lands
@@ -599,34 +835,58 @@ CallRecorderResult CallRecorder::Encoder::finish() {
 		}
 		_file.close();
 	}
+	const auto withVideo = _video && _video->finish();
 	const auto size = QFileInfo(_streamPath).size();
 	if (size <= 0 || _produced < kMinFrames) {
 		QFile::remove(_streamPath);
+		if (_video) {
+			QFile::remove(_videoStreamPath);
+		}
 		return { .type = (_failed ? Type::Failed : Type::Nothing) };
 	}
-	const auto duration = CallRecorder::Finish(_streamPath, _targetPath);
+	auto path = _videoTargetPath;
+	auto duration = withVideo
+		? CallRecorder::FinishWithVideo(
+			_streamPath,
+			_videoStreamPath,
+			_videoTargetPath)
+		: CallRecorder::kNoVideo;
+	if (duration <= 0 && duration != CallRecorder::kNoAudio) {
+		path = _targetPath;
+		duration = CallRecorder::Finish(_streamPath, _targetPath);
+	}
 	if (duration <= 0) {
 		return { .type = Type::Failed };
 	}
 	if (_saved) {
-		_saved(duration);
+		_saved(path, duration);
+	}
+	if (_video) {
+		QFile::remove(_videoStreamPath);
 	}
 	QFile::remove(_streamPath);
-	return { .type = Type::Saved, .duration = duration };
+	return { .type = Type::Saved, .duration = duration, .path = path };
 }
 
 CallRecorder::CallRecorder(
 	const QString &streamPath,
 	const QString &targetPath,
 	Fn<void()> broken,
-	Fn<void(crl::time duration)> savedOnQueue)
+	Fn<void(QString path, crl::time duration)> savedOnQueue,
+	std::optional<CallRecorderVideo> video)
 : _mixer(std::make_shared<Mixer>())
+, _video(video
+	? std::make_shared<CallVideoRecorder>(video->streamPath, video->quality)
+	: nullptr)
 , _encoder(
 	_mixer,
 	streamPath,
 	targetPath,
 	std::move(broken),
-	std::move(savedOnQueue)) {
+	std::move(savedOnQueue),
+	_video,
+	video ? video->streamPath : QString(),
+	video ? video->targetPath : QString()) {
 }
 
 CallRecorder::~CallRecorder() = default;
@@ -635,12 +895,25 @@ std::shared_ptr<CallAudioSink> CallRecorder::sink() const {
 	return _mixer;
 }
 
+std::shared_ptr<CallVideoSink> CallRecorder::videoSink() const {
+	return _video ? _video->sink() : nullptr;
+}
+
 void CallRecorder::setMuted(bool muted) {
 	_mixer->setMuted(muted);
 }
 
+void CallRecorder::setVideoLayout(CallVideoLayout layout) {
+	if (_video) {
+		_video->setLayout(layout);
+	}
+}
+
 void CallRecorder::stop(Fn<void(CallRecorderResult)> done) {
 	_mixer->stop();
+	if (_video) {
+		_video->stop();
+	}
 	_encoder.with([done = std::move(done)](Encoder &encoder) mutable {
 		encoder.stop(std::move(done));
 	});
@@ -649,125 +922,19 @@ void CallRecorder::stop(Fn<void(CallRecorderResult)> done) {
 crl::time CallRecorder::Finish(
 		const QString &streamPath,
 		const QString &targetPath) {
-	auto stream = QFile(streamPath);
-	if (!stream.open(QIODevice::ReadOnly)) {
-		return 0;
-	}
-	auto frame = AdtsFrame();
-	if (!ReadAdtsFrame(stream, frame)
-		|| frame.rateIndex >= int(kAdtsRates.size())
-		|| frame.channels < 1
-		|| frame.channels > 2) {
-		return kNoAudio;
-	}
-	const auto profile = frame.profile;
-	const auto rateIndex = frame.rateIndex;
-	const auto channels = frame.channels;
-	const auto rate = kAdtsRates[rateIndex];
+	return Mux(streamPath, targetPath, nullptr, {});
+}
 
-	const auto temporary = targetPath + u".part"_q;
-	auto target = QFile(temporary);
-	if (!target.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-		return 0;
+crl::time CallRecorder::FinishWithVideo(
+		const QString &streamPath,
+		const QString &videoPath,
+		const QString &targetPath) {
+	auto video = CallVideoStream(videoPath);
+	auto first = CallVideoPacket();
+	if (!video.valid() || !video.read(first) || !first.key) {
+		return kNoVideo;
 	}
-	const auto fail = [&] {
-		target.close();
-		QFile::remove(temporary);
-		return crl::time(0);
-	};
-	auto wrap = FileWriteWrap{ .file = &target };
-	auto format = FFmpeg::MakeWriteFormatPointer(
-		static_cast<void*>(&wrap),
-		nullptr,
-		&FileWriteWrap::Write,
-		&FileWriteWrap::Seek,
-		"mp4"_q);
-	if (!format) {
-		return fail();
-	}
-	const auto out = avformat_new_stream(format.get(), nullptr);
-	if (!out) {
-		FFmpeg::LogError("avformat_new_stream", "AAC");
-		return fail();
-	}
-	const auto parameters = out->codecpar;
-	parameters->codec_type = AVMEDIA_TYPE_AUDIO;
-	parameters->codec_id = AV_CODEC_ID_AAC;
-	parameters->sample_rate = rate;
-	parameters->frame_size = kAacFrame;
-	av_channel_layout_default(&parameters->ch_layout, channels);
-	parameters->extradata = static_cast<uint8_t*>(
-		av_mallocz(2 + AV_INPUT_BUFFER_PADDING_SIZE));
-	if (!parameters->extradata) {
-		return fail();
-	}
-	parameters->extradata_size = 2;
-	const auto config = ((profile + 1) << 11)
-		| (rateIndex << 7)
-		| (channels << 3);
-	parameters->extradata[0] = uint8_t(config >> 8);
-	parameters->extradata[1] = uint8_t(config & 0xFF);
-	out->time_base = AVRational{ 1, rate };
-
-	auto error = FFmpeg::AvErrorWrap(avformat_write_header(
-		format.get(),
-		nullptr));
-	if (error) {
-		FFmpeg::LogError("avformat_write_header", error);
-		return fail();
-	}
-	auto packet = av_packet_alloc();
-	if (!packet) {
-		return fail();
-	}
-	const auto guard = gsl::finally([&] {
-		av_packet_free(&packet);
-	});
-	auto count = std::int64_t(0);
-	do {
-		if (frame.profile != profile
-			|| frame.rateIndex != rateIndex
-			|| frame.channels != channels) {
-			break;
-		}
-		const auto size = int(frame.payload.size());
-		error = FFmpeg::AvErrorWrap(av_new_packet(packet, size));
-		if (error) {
-			FFmpeg::LogError("av_new_packet", error);
-			return fail();
-		}
-		memcpy(packet->data, frame.payload.constData(), size);
-		packet->pts = packet->dts = count * kAacFrame;
-		packet->duration = kAacFrame;
-		packet->flags = AV_PKT_FLAG_KEY;
-		packet->stream_index = out->index;
-		av_packet_rescale_ts(packet, AVRational{ 1, rate }, out->time_base);
-		error = FFmpeg::AvErrorWrap(av_interleaved_write_frame(
-			format.get(),
-			packet));
-		if (error) {
-			av_packet_unref(packet);
-			FFmpeg::LogError("av_interleaved_write_frame", error);
-			return fail();
-		}
-		++count;
-	} while (ReadAdtsFrame(stream, frame));
-
-	error = FFmpeg::AvErrorWrap(av_write_trailer(format.get()));
-	if (error) {
-		FFmpeg::LogError("av_write_trailer", error);
-		return fail();
-	}
-	format = nullptr;
-	if (!target.flush() || target.error() != QFileDevice::NoError) {
-		return fail();
-	}
-	target.close();
-	if (!QFile::rename(temporary, targetPath)) {
-		QFile::remove(temporary);
-		return 0;
-	}
-	return crl::time(count * kAacFrame * 1000 / rate);
+	return Mux(streamPath, targetPath, &video, std::move(first));
 }
 
 } // namespace Fenix

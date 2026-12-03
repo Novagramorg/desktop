@@ -1031,6 +1031,8 @@ PRIVATE
     fenix/call_recording.h
     fenix/call_recording_button.cpp
     fenix/call_recording_button.h
+    fenix/call_video_recorder.cpp
+    fenix/call_video_recorder.h
     fenix/chat_lock.cpp
     fenix/chat_lock.h
     fenix/chat_lock_box.cpp

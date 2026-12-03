@@ -22,6 +22,7 @@ struct CallRecordingFile {
 	int64 size = 0;
 	uint64 sessionId = 0;
 	uint64 userId = 0;
+	bool video = false;
 };
 
 void SetupCallRecording();

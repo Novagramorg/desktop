@@ -558,6 +558,25 @@ rpl::producer<int> Settings::callRecordingKeepDaysValue() const {
 		| rpl::then(_callRecordingKeepDaysChanges.events());
 }
 
+CallRecordingQuality Settings::callRecordingQuality() const {
+	return _callRecordingQuality;
+}
+
+void Settings::setCallRecordingQuality(CallRecordingQuality value) {
+	if (_callRecordingQuality == value) {
+		return;
+	}
+	_callRecordingQuality = value;
+	save();
+	_callRecordingQualityChanges.fire_copy(value);
+}
+
+auto Settings::callRecordingQualityValue() const
+-> rpl::producer<CallRecordingQuality> {
+	return rpl::single(_callRecordingQuality)
+		| rpl::then(_callRecordingQualityChanges.events());
+}
+
 void Settings::load() {
 	auto file = QFile(FilePath());
 	if (!file.open(QIODevice::ReadOnly)) {
@@ -610,6 +629,12 @@ void Settings::load() {
 	_callRecordingKeepDays = std::max(
 		root.value(u"call_rec_keep_days"_q).toInt(0),
 		0);
+	const auto quality = root.value(u"call_rec_quality"_q).toString();
+	_callRecordingQuality = (quality == u"audio"_q)
+		? CallRecordingQuality::Audio
+		: (quality == u"high"_q)
+		? CallRecordingQuality::High
+		: CallRecordingQuality::Saver;
 }
 
 void Settings::save() {
@@ -640,6 +665,14 @@ void Settings::save() {
 	root.insert(u"call_rec_auto"_q, _callRecordingAuto);
 	root.insert(u"call_rec_warned"_q, _callRecordingWarned);
 	root.insert(u"call_rec_keep_days"_q, _callRecordingKeepDays);
+	root.insert(u"call_rec_quality"_q, [&] {
+		switch (_callRecordingQuality) {
+		case CallRecordingQuality::Audio: return u"audio"_q;
+		case CallRecordingQuality::High: return u"high"_q;
+		case CallRecordingQuality::Saver: break;
+		}
+		return u"saver"_q;
+	}());
 
 	const auto path = FilePath();
 	QDir().mkpath(QFileInfo(path).absolutePath());

@@ -35,6 +35,12 @@ enum class ReminderSound {
 	Signal = 3,
 };
 
+enum class CallRecordingQuality {
+	Audio,
+	Saver,
+	High,
+};
+
 // A voice changer's choice, one for voice messages and one for calls (see
 // fenix/voice): the effect's id, as on Android, and the settings of the
 // three effects that have them. Ranges are checked where it is used.
@@ -180,6 +186,11 @@ public:
 	void setCallRecordingKeepDays(int days);
 	[[nodiscard]] rpl::producer<int> callRecordingKeepDaysValue() const;
 
+	[[nodiscard]] CallRecordingQuality callRecordingQuality() const;
+	void setCallRecordingQuality(CallRecordingQuality value);
+	[[nodiscard]] auto callRecordingQualityValue() const
+		-> rpl::producer<CallRecordingQuality>;
+
 private:
 	Settings();
 	~Settings() = default;
@@ -253,6 +264,8 @@ private:
 	bool _callRecordingWarned = false;
 	int _callRecordingKeepDays = 0;
 	rpl::event_stream<int> _callRecordingKeepDaysChanges;
+	CallRecordingQuality _callRecordingQuality = CallRecordingQuality::Saver;
+	rpl::event_stream<CallRecordingQuality> _callRecordingQualityChanges;
 };
 
 [[nodiscard]] inline Settings &Get() {

@@ -20,6 +20,7 @@ This file is part of Novagram Desktop, a fork of Telegram Desktop by Vipads LLC.
 #include "ui/layers/show.h"
 #include "ui/text/format_values.h"
 #include "ui/widgets/labels.h"
+#include "webrtc/webrtc_video_track.h"
 #include "window/window_controller.h"
 
 #include <QtCore/QDir>
@@ -61,6 +62,7 @@ struct State {
 	bool asking = false;
 	std::unique_ptr<CallRecorder> recorder;
 	std::shared_ptr<CallAudioTap> tap;
+	std::shared_ptr<CallVideoTap> videoTap;
 	rpl::lifetime recorderLifetime;
 	crl::time startedAt = 0;
 	QString stream;
@@ -94,6 +96,31 @@ struct State {
 
 [[nodiscard]] QString MetaPath(const QString &stream) {
 	return stream + u".json"_q;
+}
+
+[[nodiscard]] QString VideoStreamPath(const QString &stream) {
+	return stream.chopped(4) + u".vid"_q;
+}
+
+[[nodiscard]] QString VideoTarget(const QString &target) {
+	return target.chopped(4) + u".mp4"_q;
+}
+
+[[nodiscard]] bool IsReserved(const QString &path) {
+	const auto &reserved = Current().reserved;
+	return reserved.contains(path)
+		|| reserved.contains(path.chopped(4) + u".m4a"_q);
+}
+
+[[nodiscard]] const QStringList &RecordingFilters() {
+	static const auto result = QStringList{ u"*.m4a"_q, u"*.mp4"_q };
+	return result;
+}
+
+[[nodiscard]] CallVideoQuality VideoQuality(CallRecordingQuality quality) {
+	return (quality == CallRecordingQuality::High)
+		? CallVideoQuality{ 1280, 720, 30, 2'500'000 }
+		: CallVideoQuality{ 848, 480, 15, 1'250'000 };
 }
 
 [[nodiscard]] QJsonObject ReadJson(const QString &path) {
@@ -164,7 +191,9 @@ void WriteJson(const QString &path, const QJsonObject &object) {
 		const auto path = base
 			+ ((index > 1) ? (' ' + QString::number(index)) : QString())
 			+ u".m4a"_q;
-		if (!state.reserved.contains(path) && !QFile::exists(path)) {
+		if (!state.reserved.contains(path)
+			&& !QFile::exists(path)
+			&& !QFile::exists(VideoTarget(path))) {
 			state.reserved.emplace(path);
 			return path;
 		}
@@ -196,17 +225,16 @@ void AddToIndex(const QString &target, const Meta &meta, crl::time duration) {
 }
 
 [[nodiscard]] std::vector<CallRecordingFile> ListRecordings() {
-	auto &state = Current();
 	const auto index = ReadJson(IndexPath());
 	const auto concealed = ConcealedSessions();
 	const auto infos = QDir(Folder()).entryInfoList(
-		{ u"*.m4a"_q },
+		RecordingFilters(),
 		QDir::Files);
 	auto result = std::vector<CallRecordingFile>();
 	result.reserve(infos.size());
 	for (const auto &info : infos) {
 		const auto path = Folder() + info.fileName();
-		if (state.reserved.contains(path)) {
+		if (IsReserved(path)) {
 			continue;
 		}
 		const auto entry = index.value(info.fileName()).toObject();
@@ -215,6 +243,7 @@ void AddToIndex(const QString &target, const Meta &meta, crl::time duration) {
 			.name = info.completeBaseName(),
 			.date = info.lastModified(),
 			.size = info.size(),
+			.video = !info.suffix().compare(u"mp4"_q, Qt::CaseInsensitive),
 		};
 		if (!entry.isEmpty()) {
 			const auto meta = MetaFromJson(entry);
@@ -271,6 +300,7 @@ void AddToIndex(const QString &target, const Meta &meta, crl::time duration) {
 		if (AdoptSaved(sidecar, index)) {
 			adopted = true;
 			drop.push_back(stream);
+			drop.push_back(VideoStreamPath(stream));
 			drop.push_back(MetaPath(stream));
 			continue;
 		}
@@ -302,6 +332,15 @@ void AddToIndex(const QString &target, const Meta &meta, crl::time duration) {
 			drop.push_back(path);
 		}
 	}
+	const auto videos = QDir(StreamFolder()).entryInfoList(
+		{ u"*.vid"_q },
+		QDir::Files);
+	for (const auto &info : videos) {
+		const auto path = StreamFolder() + info.fileName();
+		if (!QFile::exists(path.chopped(4) + u".aac"_q)) {
+			drop.push_back(path);
+		}
+	}
 	if (adopted) {
 		WriteJson(IndexPath(), index);
 	}
@@ -309,11 +348,11 @@ void AddToIndex(const QString &target, const Meta &meta, crl::time duration) {
 		QFile::remove(path);
 	}
 	const auto parts = QDir(Folder()).entryInfoList(
-		{ u"*.m4a.part"_q },
+		{ u"*.m4a.part"_q, u"*.mp4.part"_q },
 		QDir::Files);
 	for (const auto &info : parts) {
 		const auto path = Folder() + info.fileName();
-		if (!state.reserved.contains(path.chopped(5))) {
+		if (!IsReserved(path.chopped(5))) {
 			QFile::remove(path);
 		}
 	}
@@ -352,7 +391,7 @@ void Stopped(
 	state.busy.remove(stream);
 	state.reserved.remove(target);
 	if (result.type == Type::Saved) {
-		AddToIndex(target, meta, result.duration);
+		AddToIndex(result.path, meta, result.duration);
 	}
 	if (!QFile::exists(stream)) {
 		QFile::remove(MetaPath(stream));
@@ -378,6 +417,9 @@ void Stop(bool inCallWindow) {
 	const auto recorder = base::take(state.recorder);
 	if (const auto tap = base::take(state.tap)) {
 		tap->detach(recorder->sink());
+	}
+	if (const auto tap = base::take(state.videoTap)) {
+		tap->detach(recorder->videoSink());
 	}
 	state.recorderLifetime.destroy();
 	state.startedAt = 0;
@@ -418,8 +460,16 @@ void Start(not_null<Calls::Call*> call) {
 	LoadCallRecordings(nullptr);
 
 	const auto stream = state.stream;
-	const auto target = state.target;
 	const auto meta = state.meta;
+	const auto quality = Get().callRecordingQuality();
+	auto video = std::optional<CallRecorderVideo>();
+	if (quality != CallRecordingQuality::Audio) {
+		video = CallRecorderVideo{
+			.streamPath = VideoStreamPath(stream),
+			.targetPath = VideoTarget(state.target),
+			.quality = VideoQuality(quality),
+		};
+	}
 	state.recorder = std::make_unique<CallRecorder>(
 		state.stream,
 		state.target,
@@ -428,11 +478,31 @@ void Start(not_null<Calls::Call*> call) {
 				Stop(true);
 			}
 		},
-		[=](crl::time duration) {
-			WriteJson(MetaPath(stream), SidecarToJson(meta, target, duration));
-		});
+		[=](QString path, crl::time duration) {
+			WriteJson(MetaPath(stream), SidecarToJson(meta, path, duration));
+		},
+		std::move(video));
 	state.tap = call->recordTap();
 	state.tap->attach(state.recorder->sink());
+	if (const auto sink = state.recorder->videoSink()) {
+		state.videoTap = call->recordVideoTap();
+		state.videoTap->attach(sink);
+		const auto active = [](not_null<Webrtc::VideoTrack*> track) {
+			return (track->state() == Webrtc::VideoState::Active);
+		};
+		rpl::merge(
+			call->videoOutgoing()->stateValue() | rpl::to_empty,
+			call->videoIncoming()->stateValue() | rpl::to_empty
+		) | rpl::on_next([=] {
+			if (const auto &recorder = Current().recorder) {
+				recorder->setVideoLayout({
+					.outgoing = active(call->videoOutgoing()),
+					.incoming = active(call->videoIncoming()),
+					.mirrorOutgoing = !call->isSharingScreen(),
+				});
+			}
+		}, state.recorderLifetime);
+	}
 	call->mutedValue(
 	) | rpl::on_next([](bool muted) {
 		if (const auto &recorder = Current().recorder) {
@@ -660,22 +730,35 @@ void LoadCallRecordings(Fn<void(std::vector<CallRecordingFile>)> done) {
 	}
 	state.loading = true;
 	crl::async([adopted, leftovers = std::move(leftovers)]() mutable {
+		auto paths = std::vector<QString>();
 		auto durations = std::vector<crl::time>();
+		paths.reserve(leftovers.size());
 		durations.reserve(leftovers.size());
 		for (const auto &leftover : leftovers) {
-			const auto duration = CallRecorder::Finish(
-				leftover.stream,
-				leftover.target);
+			const auto videoStream = VideoStreamPath(leftover.stream);
+			auto path = VideoTarget(leftover.target);
+			auto duration = QFile::exists(videoStream)
+				? CallRecorder::FinishWithVideo(
+					leftover.stream,
+					videoStream,
+					path)
+				: CallRecorder::kNoVideo;
+			if (duration <= 0 && duration != CallRecorder::kNoAudio) {
+				path = leftover.target;
+				duration = CallRecorder::Finish(leftover.stream, path);
+			}
 			if (duration > 0) {
 				WriteJson(
 					MetaPath(leftover.stream),
-					SidecarToJson(leftover.meta, leftover.target, duration));
+					SidecarToJson(leftover.meta, path, duration));
 			}
+			paths.push_back(path);
 			durations.push_back(duration);
 		}
 		crl::on_main([
 			adopted,
 			leftovers = std::move(leftovers),
+			paths = std::move(paths),
 			durations = std::move(durations)
 		] {
 			auto &state = Current();
@@ -685,12 +768,13 @@ void LoadCallRecordings(Fn<void(std::vector<CallRecordingFile>)> done) {
 				state.busy.remove(leftover.stream);
 				state.reserved.remove(leftover.target);
 				if (durations[i] > 0) {
-					AddToIndex(leftover.target, leftover.meta, durations[i]);
+					AddToIndex(paths[i], leftover.meta, durations[i]);
 					recovered = true;
 				}
 				if (durations[i] > 0
 					|| durations[i] == CallRecorder::kNoAudio) {
 					QFile::remove(leftover.stream);
+					QFile::remove(VideoStreamPath(leftover.stream));
 					QFile::remove(MetaPath(leftover.stream));
 				}
 			}
@@ -727,11 +811,11 @@ void PruneCallRecordings() {
 	auto index = ReadJson(IndexPath());
 	auto removed = false;
 	const auto infos = QDir(Folder()).entryInfoList(
-		{ u"*.m4a"_q },
+		RecordingFilters(),
 		QDir::Files);
 	for (const auto &info : infos) {
 		const auto path = Folder() + info.fileName();
-		if (state.reserved.contains(path)) {
+		if (IsReserved(path)) {
 			continue;
 		}
 		const auto entry = index.value(info.fileName()).toObject();
