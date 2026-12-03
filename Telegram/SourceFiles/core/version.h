@@ -24,5 +24,5 @@ constexpr auto AppName = "Novagram"_cs;
 constexpr auto AppFile = "Novagram"_cs;
 constexpr auto AppVersion = 7003004;
 constexpr auto AppVersionStr = "7.3.4";
-constexpr auto AppBetaVersion = true;
+constexpr auto AppBetaVersion = false;
 constexpr auto AppAlphaVersion = TDESKTOP_ALPHA_VERSION;
