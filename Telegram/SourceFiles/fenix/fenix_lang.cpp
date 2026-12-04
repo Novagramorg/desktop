@@ -277,8 +277,8 @@ const Table &Uzbek() {
 		{ u"lng_fenix_callrec_off"_q, u"Oʻchirilgan"_q },
 		{ u"lng_fenix_callrec_quality"_q, u"Video sifati"_q },
 		{ u"lng_fenix_callrec_quality_audio"_q, u"Faqat ovoz"_q },
-		{ u"lng_fenix_callrec_quality_saver"_q, u"Batareyani tejash (15 kadr/s)"_q },
-		{ u"lng_fenix_callrec_quality_high"_q, u"Yuqori sifat (30 kadr/s)"_q },
+		{ u"lng_fenix_callrec_quality_saver"_q, u"Standart (480p, 15 kadr/s)"_q },
+		{ u"lng_fenix_callrec_quality_high"_q, u"Yuqori (720p, 30 kadr/s)"_q },
 	};
 	return data;
 }
@@ -552,8 +552,8 @@ const Table &Russian() {
 		{ u"lng_fenix_callrec_off"_q, u"Выкл."_q },
 		{ u"lng_fenix_callrec_quality"_q, u"Качество видео"_q },
 		{ u"lng_fenix_callrec_quality_audio"_q, u"Только звук"_q },
-		{ u"lng_fenix_callrec_quality_saver"_q, u"Экономия заряда (15 кадр/с)"_q },
-		{ u"lng_fenix_callrec_quality_high"_q, u"Высокое (30 кадр/с)"_q },
+		{ u"lng_fenix_callrec_quality_saver"_q, u"Стандартное (480p, 15 кадр/с)"_q },
+		{ u"lng_fenix_callrec_quality_high"_q, u"Высокое (720p, 30 кадр/с)"_q },
 	};
 	return data;
 }

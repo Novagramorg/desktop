@@ -9483,8 +9483,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_fenix_callrec_off" = "Off";
 "lng_fenix_callrec_quality" = "Video quality";
 "lng_fenix_callrec_quality_audio" = "Audio only";
-"lng_fenix_callrec_quality_saver" = "Battery saver (15 fps)";
-"lng_fenix_callrec_quality_high" = "High (30 fps)";
+"lng_fenix_callrec_quality_saver" = "Standard (480p, 15 fps)";
+"lng_fenix_callrec_quality_high" = "High (720p, 30 fps)";
 "lng_fenix_features_keywords" = "ghost,stealth,offline,fenix";
 "lng_fenix_bot_login" = "Log in with bot token";
 "lng_fenix_bot_token" = "Bot token";
