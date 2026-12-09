@@ -728,7 +728,8 @@ FillMenuResult FillSendMenu(
 		&& (details.caption == CaptionState::None)
 		&& (details.photoQuality == PhotoQualityState::None)
 		&& (details.cover == CoverState::None)
-		&& !details.price.has_value();
+		&& !details.price.has_value()
+		&& details.extraActions.empty();
 	if (empty || !action) {
 		return FillMenuResult::Skipped;
 	} else if (type == Type::EditCommentPrice) {
@@ -830,6 +831,14 @@ FillMenuResult FillSendMenu(
 				: tr::lng_context_make_paid(tr::now)),
 			[=] { action({ .type = ActionType::ChangePrice }, details); },
 			&icons.menuPrice);
+	}
+	if (!details.extraActions.empty()) {
+		if (!menu->empty()) {
+			menu->addSeparator(&st::expandedMenuSeparator);
+		}
+		for (const auto &extra : details.extraActions) {
+			menu->addAction(extra.text, extra.callback, extra.icon);
+		}
 	}
 
 	if (maybeShow) {

@@ -1041,6 +1041,14 @@ PRIVATE
     fenix/chat_lock_box.h
     fenix/reminder.cpp
     fenix/reminder.h
+    fenix/translit/translit.cpp
+    fenix/translit/translit.h
+    fenix/translit/uz_language_check.cpp
+    fenix/translit/uz_language_check.h
+    fenix/translit/uz_translit.cpp
+    fenix/translit/uz_translit.h
+    fenix/translit/uz_translit_dict.cpp
+    fenix/translit/uz_translit_dict.h
     fenix/voice/voice_call.cpp
     fenix/voice/voice_call.h
     fenix/voice/voice_changer.cpp

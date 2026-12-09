@@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/view/history_view_reaction_preview.h"
 #include "fenix/edit_history.h"
 #include "fenix/sections/edit_history_section.h"
+#include "fenix/translit/translit.h"
 #include "history/view/history_view_quick_action.h"
 #include "history/view/history_view_add_poll_option.h"
 #include "history/view/history_view_element_overlay.h"
@@ -3743,6 +3744,7 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
 							}, &st::menuIconTranslate);
 						}
 					}
+					Fenix::Translit::AddMessageActions(_menu, view);
 				}
 			}
 		}

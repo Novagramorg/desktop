@@ -454,6 +454,11 @@ struct HistoryMessageTranslation
 	bool used = false;
 };
 
+struct HistoryMessageFenixScript
+: RuntimeComponent<HistoryMessageFenixScript, HistoryItem> {
+	TextWithEntities text;
+};
+
 struct HistoryMessageReplyMarkup
 : RuntimeComponent<HistoryMessageReplyMarkup, HistoryItem> {
 	using Button = HistoryMessageMarkupButton;

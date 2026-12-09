@@ -515,6 +515,8 @@ public:
 	void translationDone(
 		LanguageId to,
 		std::shared_ptr<const Iv::RichPage> result);
+	[[nodiscard]] bool hasFenixScriptText() const;
+	void setFenixScriptText(TextWithEntities text);
 
 	[[nodiscard]] bool canReact() const;
 	void toggleReaction(

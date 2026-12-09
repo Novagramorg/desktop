@@ -64,6 +64,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "fenix/photo_to_text.h"
 #include "fenix/edit_history.h"
 #include "fenix/sections/edit_history_section.h"
+#include "fenix/translit/translit.h"
 #include "base/debug_log.h"
 #include "ui/painter.h"
 #include "ui/rect.h"
@@ -2051,6 +2052,7 @@ void FillContextMenuItems(
 					}
 				}, &st::menuIconTranslate);
 			}
+			Fenix::Translit::AddMessageActions(result, view);
 		}
 	}
 

@@ -13,6 +13,7 @@ This file is part of Novagram Desktop, a fork of Telegram Desktop by Vipads LLC.
 #include "fenix/message_cache.h"
 #include "fenix/reminder.h"
 #include "fenix/saved_history.h"
+#include "fenix/translit/translit.h"
 #include "fenix/voice/voice_changer.h"
 #include "main/main_session.h"
 #include "main/main_session_settings.h"
@@ -309,6 +310,40 @@ void BuildInterfaceRows(SectionBuilder &builder) {
 
 	builder.addSkip();
 	builder.addDividerText(tr::lng_fenix_avatar_profile_about());
+}
+
+void BuildTranslitRows(SectionBuilder &builder) {
+	const auto controller = builder.controller();
+
+	builder.addSkip();
+	builder.addSubsectionTitle(tr::lng_fenix_translit_section());
+
+	const auto id = ControlId(u"translit_outgoing"_q);
+	const auto button = builder.addButton({
+		.id = id,
+		.title = tr::lng_fenix_translit_outgoing(),
+		.icon = { &st::menuIconFont },
+		.label = Fenix::Translit::AllChatsTitleValue(),
+		.onClick = [=] {
+			if (controller) {
+				controller->show(
+					Box(Fenix::Translit::ChooseModeBox, nullptr));
+			}
+		},
+		.keywords = {
+			u"latin"_q,
+			u"cyrillic"_q,
+			u"alphabet"_q,
+			u"translit"_q,
+			u"uzbek"_q,
+		},
+	});
+	if (button && controller) {
+		Fenix::SetupCopyDeepLink(button, controller, FenixId(), id);
+	}
+
+	builder.addSkip();
+	builder.addDividerText(tr::lng_fenix_translit_about());
 }
 
 void BuildConfirmSendRows(SectionBuilder &builder) {
@@ -815,6 +850,7 @@ const auto kMeta = BuildHelper({
 	BuildStoriesRows(builder);
 	BuildStopAutoDownloadRow(builder);
 	BuildInterfaceRows(builder);
+	BuildTranslitRows(builder);
 	BuildConfirmSendRows(builder);
 	BuildVoiceChangerRows(builder);
 	BuildCallRecordingRows(builder);

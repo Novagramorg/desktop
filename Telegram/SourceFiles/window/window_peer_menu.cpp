@@ -66,6 +66,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "fenix/hidden_accounts.h"
 #include "fenix/one_time_voice.h"
 #include "fenix/text_style_box.h"
+#include "fenix/translit/translit.h"
 #include "fenix/auto_text.h"
 #include "fenix/auto_text_box.h"
 #include "fenix/chat_lock.h"
@@ -353,6 +354,7 @@ private:
 	void addFenixChatPreview();
 	void addFenixOneTimeVoice();
 	void addFenixTextStyle();
+	void addFenixOutgoingScript();
 	void addFenixAutoText();
 	void addFenixJoinAllAccounts();
 	void addFenixJoinRequests();
@@ -1232,6 +1234,20 @@ void Filler::addFenixTextStyle() {
 	}, &st::menuIconEdit);
 }
 
+void Filler::addFenixOutgoingScript() {
+	if (!_peer
+		|| _topic
+		|| _sublist
+		|| Fenix::Translit::IsBotChat(_peer)) {
+		return;
+	}
+	const auto peer = _peer;
+	const auto controller = _controller;
+	_addAction(tr::lng_fenix_translit_outgoing(tr::now), [=] {
+		controller->show(Box(Fenix::Translit::ChooseModeBox, peer));
+	}, &st::menuIconFont);
+}
+
 void Filler::addFenixAutoText() {
 	// Per-chat signature appended to outgoing text messages. Opens the editor;
 	// the label shows whether a signature is currently set for this chat.
@@ -1410,6 +1426,7 @@ void Filler::fillFenixActions() {
 	addFenixAutoTranslate();
 	addFenixOneTimeVoice();
 	addFenixTextStyle();
+	addFenixOutgoingScript();
 	addFenixAutoText();
 	addFenixJoinAllAccounts();
 	addFenixJoinRequests();

@@ -8,6 +8,7 @@ This file is part of Novagram Desktop, a fork of Telegram Desktop by Vipads LLC.
 #include "fenix/auto_text.h"
 #include "fenix/auto_translate.h"
 #include "fenix/fenix_settings.h"
+#include "fenix/translit/translit.h"
 #include "iv/iv_rich_page.h"
 #include "lang/lang_keys.h"
 #include "main/main_session.h"
@@ -129,7 +130,7 @@ std::shared_ptr<const Iv::RichPage> WithAutoText(
 }
 
 TextWithTags PrepareForSend(not_null<PeerData*> peer, TextWithTags text) {
-	return WithAutoText(peer, std::move(text));
+	return WithAutoText(peer, Translit::ForSend(peer, std::move(text)));
 }
 
 OutgoingTranslator::OutgoingTranslator(not_null<Main::Session*> session)

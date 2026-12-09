@@ -31,9 +31,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_message_reaction_id.h"
 #include "data/data_message_reactions.h"
 #include "data/data_peer_values.h"
+#include "data/data_premium_limits.h"
 #include "data/data_session.h"
 #include "data/data_user.h"
 #include "fenix/confirm_send.h"
+#include "fenix/translit/translit.h"
 #include "history/view/controls/compose_controls_common.h"
 #include "history/view/controls/history_view_compose_controls.h"
 #include "history/view/history_view_schedule_box.h" // ScheduleBoxStyleArgs
@@ -272,7 +274,9 @@ void ReplyArea::send(Api::SendOptions options) {
 	const auto webPageDraft = _controls->webPageDraft();
 
 	auto message = Api::MessageToSend(prepareSendAction(options));
-	message.textWithTags = std::move(text);
+	message.textWithTags = _data.peer
+		? Fenix::Translit::ForSend(_data.peer, std::move(text))
+		: std::move(text);
 	message.webPage = webPageDraft;
 
 	send(std::move(message));
@@ -736,6 +740,12 @@ void ReplyArea::sendingFilesConfirmed(
 		return;
 	}
 
+	if (_data.peer) {
+		Fenix::Translit::ForSendCaptions(
+			_data.peer,
+			*bundle,
+			Data::PremiumLimits(&session()).captionLengthCurrent());
+	}
 	auto &api = session().api();
 	for (auto &group : bundle->groups) {
 		const auto album = (group.type != Ui::AlbumType::None)

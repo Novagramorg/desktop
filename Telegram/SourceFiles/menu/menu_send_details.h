@@ -48,6 +48,12 @@ enum class CoverState : uchar {
 	Has,
 };
 
+struct ExtraAction {
+	QString text;
+	const style::icon *icon = nullptr;
+	Fn<void()> callback;
+};
+
 struct Details {
 	Type type = Type::Disabled;
 	uint64 barePeerId = 0;
@@ -62,6 +68,7 @@ struct Details {
 	std::optional<uint64> commentPriceMin;
 	const style::EmojiPan *effectsPan = nullptr;
 	bool effectAllowed = false;
+	std::vector<ExtraAction> extraActions;
 };
 
 } // namespace SendMenu

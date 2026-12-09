@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "fenix/confirm_send.h"
 #include "fenix/one_time_voice.h"
 #include "fenix/outgoing_text.h"
+#include "fenix/translit/translit.h"
 #include "api/api_chat_participants.h"
 #include "api/api_global_privacy.h"
 #include "api/api_report.h"
@@ -5604,7 +5605,7 @@ void HistoryWidget::saveEditMessage(Api::SendOptions options) {
 		return;
 	}
 	const auto webPageDraft = _preview->draft();
-	const auto sending = prepareTextForEditMsg();
+	auto sending = prepareTextForEditMsg();
 
 	const auto hasMediaWithCaption = item
 		&& item->media()
@@ -5635,6 +5636,10 @@ void HistoryWidget::saveEditMessage(Api::SendOptions options) {
 			}
 #endif
 		}
+		sending = Fenix::Translit::ForEdit(
+			_history->peer,
+			std::move(sending),
+			-remove);
 	}
 
 	const auto weak = base::make_weak(this);
@@ -6204,7 +6209,11 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
 	} else if (type != Type::Send) {
 		return {};
 	}
-	return sendButtonDefaultDetails();
+	auto result = sendButtonDefaultDetails();
+	if (_history && !shownRichMessage()) {
+		Fenix::Translit::AddInputActions(result, _history->peer, _field);
+	}
+	return result;
 }
 
 SendMenu::Details HistoryWidget::sendButtonDefaultDetails() const {
@@ -7815,7 +7824,7 @@ void HistoryWidget::updateFieldPlaceholder() {
 
 	const auto ephemeralReply = session().ephemeralMessages()
 		.isEphemeralBotReply(replyTo().messageId);
-	_field->setPlaceholder([&]() -> rpl::producer<QString> {
+	auto placeholder = [&]() -> rpl::producer<QString> {
 		const auto peer = _history ? _history->peer.get() : nullptr;
 		if (_editMsgId) {
 			return tr::lng_edit_message_text();
@@ -7874,7 +7883,10 @@ void HistoryWidget::updateFieldPlaceholder() {
 		} else {
 			return tr::lng_message_ph();
 		}
-	}());
+	}();
+	_field->setPlaceholder((_editMsgId || !_history)
+		? std::move(placeholder)
+		: Fenix::Translit::WithHint(_history->peer, std::move(placeholder)));
 	updateSendButtonType();
 }
 
@@ -8120,6 +8132,10 @@ void HistoryWidget::sendingFilesConfirmed(
 		}
 	}
 
+	Fenix::Translit::ForSendCaptions(
+		_peer,
+		*bundle,
+		Data::PremiumLimits(&session()).captionLengthCurrent());
 	auto &api = session().api();
 	for (auto &group : bundle->groups) {
 		const auto album = (group.type != Ui::AlbumType::None)

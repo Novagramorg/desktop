@@ -67,6 +67,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/stickers/data_custom_emoji.h"
 #include "data/data_web_page.h"
 #include "fenix/one_time_voice.h"
+#include "fenix/translit/translit.h"
 #include "storage/storage_account.h"
 #include "api/api_global_privacy.h"
 #include "apiwrap.h"
@@ -3433,6 +3434,9 @@ void ComposeControls::updateFieldPlaceholder() {
 			return tr::lng_message_ph();
 		}
 	}();
+	if (_history && !isEditingMessage()) {
+		normal = Fenix::Translit::WithHint(_history->peer, std::move(normal));
+	}
 	_field->setPlaceholder(rpl::combine(
 		_fieldCustomPlaceholder.value(),
 		std::move(normal)
@@ -4949,6 +4953,9 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
 	auto result = sendMenuDetails();
 	if (!hasSendableContent() && !_previewShown) {
 		result.effectAllowed = false;
+	}
+	if (_history && !shownRichMessage()) {
+		Fenix::Translit::AddInputActions(result, _history->peer, _field);
 	}
 	return result;
 }

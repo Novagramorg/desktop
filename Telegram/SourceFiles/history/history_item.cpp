@@ -3790,6 +3790,24 @@ void HistoryItem::translationDone(LanguageId to, TextWithEntities result) {
 	translationDone(to, std::move(result), nullptr);
 }
 
+bool HistoryItem::hasFenixScriptText() const {
+	return Has<HistoryMessageFenixScript>();
+}
+
+void HistoryItem::setFenixScriptText(TextWithEntities text) {
+	if (text.empty()) {
+		if (!Has<HistoryMessageFenixScript>()) {
+			return;
+		}
+		RemoveComponents(HistoryMessageFenixScript::Bit());
+	} else {
+		AddComponents(HistoryMessageFenixScript::Bit());
+		Get<HistoryMessageFenixScript>()->text = std::move(text);
+	}
+	_history->owner().requestItemTextRefresh(this);
+	_history->owner().updateDependentMessages(this);
+}
+
 void HistoryItem::translationDone(
 		LanguageId to,
 		std::shared_ptr<const Iv::RichPage> result) {
@@ -4226,6 +4244,8 @@ const TextWithEntities &HistoryItem::translatedText() const {
 	if (isService()) {
 		static const auto kEmpty = TextWithEntities();
 		return kEmpty;
+	} else if (const auto script = Get<HistoryMessageFenixScript>()) {
+		return script->text;
 	} else if (const auto translation = this->translation()
 		; translation
 		&& translation->used
@@ -4887,7 +4907,8 @@ void HistoryItem::setTextValue(TextWithEntities text, bool force) {
 	}
 	const auto had = !_text.empty();
 	_text = std::move(text);
-	RemoveComponents(HistoryMessageTranslation::Bit());
+	RemoveComponents(HistoryMessageTranslation::Bit()
+		| HistoryMessageFenixScript::Bit());
 	if (had || force) {
 		history()->owner().requestItemTextRefresh(this);
 	}

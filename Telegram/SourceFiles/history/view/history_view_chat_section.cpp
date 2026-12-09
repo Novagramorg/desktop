@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "fenix/confirm_send.h"
 #include "fenix/outgoing_text.h"
 #include "fenix/special_forward.h"
+#include "fenix/translit/translit.h"
 #include "history/admin_log/history_admin_log_section.h"
 #include "history/view/controls/history_view_top_controls.h"
 #include "history/view/controls/history_view_bottom_controls.h"
@@ -2183,6 +2184,10 @@ void ChatWidget::sendingFilesConfirmed(
 
 	const auto compress = bundle->way.sendImagesAsPhotos();
 	const auto type = compress ? SendMediaType::Photo : SendMediaType::File;
+	Fenix::Translit::ForSendCaptions(
+		_peer,
+		*bundle,
+		Data::PremiumLimits(&session()).captionLengthCurrent());
 	auto &api = session().api();
 	for (auto &group : bundle->groups) {
 		const auto album = (group.type != Ui::AlbumType::None)
@@ -2740,7 +2745,7 @@ void ChatWidget::edit(
 		return;
 	}
 	const auto webpage = _composeControls->webPageDraft();
-	const auto sending = _composeControls->prepareTextForEditMsg();
+	auto sending = _composeControls->prepareTextForEditMsg();
 
 	const auto hasMediaWithCaption = item
 		&& item->media()
@@ -2766,6 +2771,7 @@ void ChatWidget::edit(
 				tr::lng_edit_limit_reached(tr::now, lt_count, remove));
 			return;
 		}
+		sending = Fenix::Translit::ForEdit(_peer, std::move(sending), -remove);
 	}
 
 	const auto weak = base::make_weak(this);

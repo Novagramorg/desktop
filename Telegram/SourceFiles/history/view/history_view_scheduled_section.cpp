@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/view/history_view_schedule_box.h"
 #include "history/view/history_view_sticker_toast.h"
 #include "data/data_chat_participant_status.h"
+#include "fenix/translit/translit.h"
 #include "history/history.h"
 #include "history/history_drag_area.h"
 #include "history/history_item_helpers.h" // GetErrorForSending.
@@ -671,6 +672,10 @@ void ScheduledWidget::sendingFilesConfirmed(
 	const auto type = compress ? SendMediaType::Photo : SendMediaType::File;
 	auto action = prepareSendAction(options);
 	action.clearDraft = false;
+	Fenix::Translit::ForSendCaptions(
+		_history->peer,
+		*bundle,
+		Data::PremiumLimits(&session()).captionLengthCurrent());
 	auto &api = session().api();
 	for (auto &group : bundle->groups) {
 		const auto album = (group.type != Ui::AlbumType::None)
@@ -789,7 +794,9 @@ void ScheduledWidget::send(Api::SendOptions options) {
 	const auto webPageDraft = _composeControls->webPageDraft();
 
 	auto message = Api::MessageToSend(prepareSendAction(options));
-	message.textWithTags = _composeControls->getTextWithAppliedMarkdown();
+	message.textWithTags = Fenix::Translit::ForSend(
+		_history->peer,
+		_composeControls->getTextWithAppliedMarkdown());
 	message.webPage = webPageDraft;
 
 	session().api().sendMessage(std::move(message));
@@ -836,7 +843,7 @@ void ScheduledWidget::edit(
 		return;
 	}
 	const auto webpage = _composeControls->webPageDraft();
-	const auto sending = _composeControls->prepareTextForEditMsg();
+	auto sending = _composeControls->prepareTextForEditMsg();
 
 	const auto hasMediaWithCaption = item
 		&& item->media()
@@ -860,6 +867,10 @@ void ScheduledWidget::edit(
 				tr::lng_edit_limit_reached(tr::now, lt_count, remove));
 			return;
 		}
+		sending = Fenix::Translit::ForEdit(
+			_history->peer,
+			std::move(sending),
+			-remove);
 	}
 
 	lifetime().add([=] {
