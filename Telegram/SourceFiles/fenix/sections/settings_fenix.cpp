@@ -28,6 +28,7 @@ This file is part of Novagram Desktop, a fork of Telegram Desktop by Vipads LLC.
 #include "ui/widgets/fields/input_field.h"
 #include "ui/widgets/fields/password_input.h"
 #include "ui/widgets/labels.h"
+#include "ui/painter.h"
 #include "ui/rp_widget.h"
 #include "ui/text/format_values.h"
 #include "ui/ui_utility.h"
@@ -38,10 +39,12 @@ This file is part of Novagram Desktop, a fork of Telegram Desktop by Vipads LLC.
 #include "settings/settings_common_session.h"
 #include "settings/sections/settings_main.h"
 #include "ui/vertical_list.h"
+#include "ui/widgets/box_content_divider.h"
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/checkbox.h"
 #include "ui/wrap/vertical_layout.h"
 #include "window/window_session_controller.h"
+#include "styles/style_fenix.h"
 #include "styles/style_menu_icons.h"
 #include "styles/style_settings.h"
 #include "styles/style_share_box.h"
@@ -99,13 +102,15 @@ Ui::SettingsButton *AddAction(
 		rpl::producer<QString> title,
 		const style::icon *icon,
 		QStringList keywords,
-		Fn<void()> click) {
+		Fn<void()> click,
+		rpl::producer<QString> label = nullptr) {
 	const auto id = ControlId(name);
 	const auto controller = builder.controller();
 	const auto button = builder.addButton({
 		.id = id,
 		.title = std::move(title),
 		.icon = { icon },
+		.label = std::move(label),
 		.onClick = std::move(click),
 		.keywords = std::move(keywords),
 	});
@@ -115,18 +120,79 @@ Ui::SettingsButton *AddAction(
 	return button;
 }
 
-void BuildMessagesRows(SectionBuilder &builder) {
-	const auto controller = builder.controller();
-	const auto session = builder.session();
-
+void AddGroupTitle(SectionBuilder &builder, rpl::producer<QString> title) {
 	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_fenix_section_messages());
+	builder.addSubsectionTitle(std::move(title));
+}
+
+void AddGroupCaption(SectionBuilder &builder, rpl::producer<QString> text) {
+	builder.addSkip();
+	builder.addDividerText(std::move(text));
+}
+
+[[nodiscard]] rpl::producer<QString> JoinedText(
+		rpl::producer<QString> first,
+		rpl::producer<QString> second) {
+	return rpl::combine(
+		std::move(first),
+		std::move(second)
+	) | rpl::map([](const QString &a, const QString &b) {
+		return a + QChar(' ') + b;
+	});
+}
+
+void BuildHeader(SectionBuilder &builder) {
+	builder.add([](const WidgetContext &ctx) {
+		const auto parent = ctx.container;
+		const auto divider = Ui::CreateChild<Ui::BoxContentDivider>(
+			parent.get());
+		const auto layout = parent->add(
+			object_ptr<Ui::VerticalLayout>(parent.get()));
+
+		const auto size = st::settingsFilterIconSize;
+		const auto logo = layout->add(
+			object_ptr<Ui::RpWidget>(layout),
+			st::settingsFilterIconPadding);
+		logo->resize(size, size);
+		const auto ratio = style::DevicePixelRatio();
+		const auto image = logo->lifetime().make_state<QImage>(
+			QImage(u":/gui/art/logo_256.png"_q).scaled(
+				size * ratio,
+				size * ratio,
+				Qt::IgnoreAspectRatio,
+				Qt::SmoothTransformation));
+		image->setDevicePixelRatio(ratio);
+		logo->paintRequest() | rpl::on_next([=] {
+			auto p = QPainter(logo);
+			const auto left = (logo->width() - size) / 2;
+			p.drawImage(QRect(left, 0, size, size), *image);
+		}, logo->lifetime());
+
+		layout->add(
+			object_ptr<Ui::FlatLabel>(
+				layout,
+				tr::lng_fenix_features_about(),
+				st::settingsFilterDividerLabel),
+			st::settingsFilterDividerLabelPadding,
+			style::al_top)->setTryMakeSimilarLines(true);
+
+		layout->geometryValue(
+		) | rpl::on_next([=](const QRect &r) {
+			divider->setGeometry(r);
+		}, divider->lifetime());
+
+		return SectionBuilder::WidgetToAdd{};
+	});
+}
+
+void BuildMessagesRows(SectionBuilder &builder) {
+	AddGroupTitle(builder, tr::lng_fenix_section_messages());
 
 	AddToggle(
 		builder,
 		u"save_deleted"_q,
 		tr::lng_fenix_save_deleted_msg(),
-		&st::menuIconRestore,
+		&st::menuIconDelete,
 		{ u"deleted"_q, u"messages"_q, u"save"_q },
 		[] { return Fenix::Get().saveDeletedMsg(); },
 		[](bool value) { Fenix::Get().setSaveDeletedMsg(value); },
@@ -136,11 +202,22 @@ void BuildMessagesRows(SectionBuilder &builder) {
 		builder,
 		u"save_edit_history"_q,
 		tr::lng_fenix_save_edit_history(),
-		&st::menuIconEdit,
+		&st::novagramMenuIconEditHistory,
 		{ u"edit"_q, u"history"_q, u"messages"_q },
 		[] { return Fenix::Get().saveEditHistory(); },
 		[](bool value) { Fenix::Get().setSaveEditHistory(value); },
 		Fenix::Get().saveEditHistoryValue());
+
+	AddGroupCaption(
+		builder,
+		JoinedText(
+			tr::lng_fenix_save_deleted_msg_about(),
+			tr::lng_fenix_save_edit_history_about()));
+}
+
+void AddClearSavedHistoryRow(SectionBuilder &builder) {
+	const auto controller = builder.controller();
+	const auto session = builder.session();
 
 	// The size of the account's saved history on its row, as on Android,
 	// measured again once it is cleared, with its cache of messages.
@@ -183,16 +260,12 @@ void BuildMessagesRows(SectionBuilder &builder) {
 	if (button && controller) {
 		Fenix::SetupCopyDeepLink(button, controller, FenixId(), id);
 	}
-
-	builder.addSkip();
-	builder.addDivider();
 }
 
-void BuildStopAutoDownloadRow(SectionBuilder &builder) {
+void BuildDataRows(SectionBuilder &builder) {
 	const auto session = builder.session();
 
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_fenix_section_data());
+	AddGroupTitle(builder, tr::lng_fenix_section_data_storage());
 
 	// Directly drive Telegram's own auto-download config — the same one under
 	// Settings > Advanced > Automatic media download. Turning the toggle on
@@ -242,13 +315,23 @@ void BuildStopAutoDownloadRow(SectionBuilder &builder) {
 		},
 		Fenix::Get().stopAutoDownloadValue());
 
-	builder.addSkip();
-	builder.addDivider();
+	AddClearSavedHistoryRow(builder);
+
+	AddGroupCaption(builder, tr::lng_fenix_stop_auto_download_about());
 }
 
-void BuildStoriesRows(SectionBuilder &builder) {
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_fenix_section_stories());
+void BuildInterfaceRows(SectionBuilder &builder) {
+	AddGroupTitle(builder, tr::lng_fenix_section_interface());
+
+	AddToggle(
+		builder,
+		u"hide_folder_tabs"_q,
+		tr::lng_fenix_hide_folder_tabs(),
+		&st::menuIconShowInFolder,
+		{ u"folder"_q, u"tabs"_q, u"filters"_q, u"hide"_q },
+		[] { return Fenix::Get().hideFolderTabs(); },
+		[](bool value) { Fenix::Get().setHideFolderTabs(value); },
+		Fenix::Get().hideFolderTabsValue());
 
 	AddToggle(
 		builder,
@@ -259,34 +342,6 @@ void BuildStoriesRows(SectionBuilder &builder) {
 		[] { return Fenix::Get().hideStories(); },
 		[](bool value) { Fenix::Get().setHideStories(value); },
 		Fenix::Get().hideStoriesValue());
-
-	AddToggle(
-		builder,
-		u"story_ghost"_q,
-		tr::lng_fenix_story_ghost(),
-		&st::menuIconStealth,
-		{ u"stories"_q, u"ghost"_q, u"anonymous"_q, u"stealth"_q },
-		[] { return Fenix::Get().ghostStory(); },
-		[](bool value) { Fenix::Get().setGhostStory(value); },
-		Fenix::Get().ghostStoryValue());
-
-	builder.addSkip();
-	builder.addDividerText(tr::lng_fenix_story_ghost_about());
-}
-
-void BuildInterfaceRows(SectionBuilder &builder) {
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_fenix_section_interface());
-
-	AddToggle(
-		builder,
-		u"hide_folder_tabs"_q,
-		tr::lng_fenix_hide_folder_tabs(),
-		&st::menuIconShowInChat,
-		{ u"folder"_q, u"tabs"_q, u"filters"_q, u"hide"_q },
-		[] { return Fenix::Get().hideFolderTabs(); },
-		[](bool value) { Fenix::Get().setHideFolderTabs(value); },
-		Fenix::Get().hideFolderTabsValue());
 
 	AddToggle(
 		builder,
@@ -308,47 +363,13 @@ void BuildInterfaceRows(SectionBuilder &builder) {
 		[](bool value) { Fenix::Get().setShowSeconds(value); },
 		Fenix::Get().showSecondsValue());
 
-	builder.addSkip();
-	builder.addDividerText(tr::lng_fenix_avatar_profile_about());
+	AddGroupCaption(builder, tr::lng_fenix_avatar_profile_about());
 }
 
-void BuildTranslitRows(SectionBuilder &builder) {
+void BuildSendingRows(SectionBuilder &builder) {
 	const auto controller = builder.controller();
 
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_fenix_translit_section());
-
-	const auto id = ControlId(u"translit_outgoing"_q);
-	const auto button = builder.addButton({
-		.id = id,
-		.title = tr::lng_fenix_translit_outgoing(),
-		.icon = { &st::menuIconFont },
-		.label = Fenix::Translit::AllChatsTitleValue(),
-		.onClick = [=] {
-			if (controller) {
-				controller->show(
-					Box(Fenix::Translit::ChooseModeBox, nullptr));
-			}
-		},
-		.keywords = {
-			u"latin"_q,
-			u"cyrillic"_q,
-			u"alphabet"_q,
-			u"translit"_q,
-			u"uzbek"_q,
-		},
-	});
-	if (button && controller) {
-		Fenix::SetupCopyDeepLink(button, controller, FenixId(), id);
-	}
-
-	builder.addSkip();
-	builder.addDividerText(tr::lng_fenix_translit_about());
-}
-
-void BuildConfirmSendRows(SectionBuilder &builder) {
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_fenix_section_confirm());
+	AddGroupTitle(builder, tr::lng_fenix_section_sending());
 
 	AddToggle(
 		builder,
@@ -380,22 +401,45 @@ void BuildConfirmSendRows(SectionBuilder &builder) {
 		[](bool value) { Fenix::Get().setConfirmGif(value); },
 		Fenix::Get().confirmGifValue());
 
-	builder.addSkip();
-	builder.addDivider();
+	const auto id = ControlId(u"translit_outgoing"_q);
+	const auto button = builder.addButton({
+		.id = id,
+		.title = tr::lng_fenix_translit_outgoing(),
+		.icon = { &st::menuIconFont },
+		.label = Fenix::Translit::AllChatsTitleValue(),
+		.onClick = [=] {
+			if (controller) {
+				controller->show(
+					Box(Fenix::Translit::ChooseModeBox, nullptr));
+			}
+		},
+		.keywords = {
+			u"latin"_q,
+			u"cyrillic"_q,
+			u"alphabet"_q,
+			u"translit"_q,
+			u"uzbek"_q,
+		},
+	});
+	if (button && controller) {
+		Fenix::SetupCopyDeepLink(button, controller, FenixId(), id);
+	}
+
+	AddGroupCaption(builder, tr::lng_fenix_translit_about());
 }
 
 // The voice changer, as on Android: the row names the chosen effect and
 // opens the same list as a right click on the microphone button.
-void BuildVoiceChangerRows(SectionBuilder &builder) {
+void BuildVoiceAndCallsRows(SectionBuilder &builder) {
 	const auto controller = builder.controller();
+	const auto showOther = builder.showOther();
 
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_fenix_voice_changer());
+	AddGroupTitle(builder, tr::lng_fenix_section_voice_calls());
 
 	const auto id = ControlId(u"voice_changer"_q);
 	const auto button = builder.addButton({
 		.id = id,
-		.title = tr::lng_fenix_voice_changer_messages(),
+		.title = tr::lng_fenix_voice_changer(),
 		.icon = { &st::menuIconCustomize },
 		.label = Fenix::Voice::ChosenTitleValue(),
 		.onClick = [=] {
@@ -412,8 +456,8 @@ void BuildVoiceChangerRows(SectionBuilder &builder) {
 	const auto callsId = ControlId(u"voice_changer_calls"_q);
 	const auto calls = builder.addButton({
 		.id = callsId,
-		.title = tr::lng_fenix_voice_changer_calls(),
-		.icon = { &st::menuIconPhone },
+		.title = tr::lng_fenix_voice_changer_in_calls(),
+		.icon = { &st::menuIconCallsReceive },
 		.label = Fenix::Voice::CallTitleValue(),
 		.onClick = [=] {
 			if (controller) {
@@ -427,20 +471,9 @@ void BuildVoiceChangerRows(SectionBuilder &builder) {
 		Fenix::SetupCopyDeepLink(calls, controller, FenixId(), callsId);
 	}
 
-	builder.addSkip();
-	builder.addDividerText(tr::lng_fenix_voice_changer_about());
-}
-
-void BuildCallRecordingRows(SectionBuilder &builder) {
-	const auto controller = builder.controller();
-	const auto showOther = builder.showOther();
-
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_fenix_voice_changer_calls());
-
-	const auto id = ControlId(u"call_recording_section"_q);
-	const auto button = builder.addButton({
-		.id = id,
+	const auto recordingId = ControlId(u"call_recording_section"_q);
+	const auto recording = builder.addButton({
+		.id = recordingId,
 		.title = tr::lng_fenix_callrec(),
 		.icon = { &st::menuIconPhone },
 		.label = Fenix::Get().callRecordingValue(
@@ -456,12 +489,19 @@ void BuildCallRecordingRows(SectionBuilder &builder) {
 		},
 		.keywords = { u"call"_q, u"record"_q, u"recording"_q },
 	});
-	if (button && controller) {
-		Fenix::SetupCopyDeepLink(button, controller, FenixId(), id);
+	if (recording && controller) {
+		Fenix::SetupCopyDeepLink(
+			recording,
+			controller,
+			FenixId(),
+			recordingId);
 	}
 
-	builder.addSkip();
-	builder.addDividerText(tr::lng_fenix_callrec_about());
+	AddGroupCaption(
+		builder,
+		JoinedText(
+			tr::lng_fenix_voice_changer_about(),
+			tr::lng_fenix_callrec_about()));
 }
 
 void FenixAutoAnswerTextBox(not_null<Ui::GenericBox*> box) {
@@ -483,11 +523,8 @@ void FenixAutoAnswerTextBox(not_null<Ui::GenericBox*> box) {
 	box->addButton(tr::lng_cancel(), [=] { box->closeBox(); });
 }
 
-void BuildAutoAnswerRows(SectionBuilder &builder) {
+void AddAutoAnswerRows(SectionBuilder &builder) {
 	const auto controller = builder.controller();
-
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_fenix_auto_answer_title());
 
 	AddToggle(
 		builder,
@@ -509,7 +546,11 @@ void BuildAutoAnswerRows(SectionBuilder &builder) {
 			if (controller) {
 				controller->show(Box(FenixAutoAnswerTextBox));
 			}
-		});
+		},
+		Fenix::Get().autoAnswerTextValue(
+		) | rpl::map([](const QString &text) {
+			return text.simplified();
+		}));
 }
 
 void FenixReminderDelayBox(not_null<Ui::GenericBox*> box) {
@@ -582,18 +623,15 @@ void FenixReminderSoundBox(
 	box->addButton(tr::lng_box_ok(), [=] { box->closeBox(); });
 }
 
-void BuildMessageReminderRows(SectionBuilder &builder) {
+void AddReminderRows(SectionBuilder &builder) {
 	const auto controller = builder.controller();
 	const auto session = builder.session();
-
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_fenix_reminder_title());
 
 	AddToggle(
 		builder,
 		u"reminder"_q,
 		tr::lng_fenix_reminder(),
-		&st::menuIconUnmute,
+		&st::menuIconNotifications,
 		{ u"reminder"_q, u"unread"_q },
 		[] { return Fenix::Get().messageReminder(); },
 		[](bool value) { Fenix::Get().setMessageReminder(value); },
@@ -603,13 +641,17 @@ void BuildMessageReminderRows(SectionBuilder &builder) {
 		builder,
 		u"reminder_delay"_q,
 		tr::lng_fenix_reminder_delay(),
-		&st::menuIconReschedule,
+		&st::menuIconTimer,
 		{ u"reminder"_q, u"delay"_q, u"minutes"_q },
 		[=] {
 			if (controller) {
 				controller->show(Box(FenixReminderDelayBox));
 			}
-		});
+		},
+		Fenix::Get().messageReminderDelayValue(
+		) | rpl::map([](int minutes) {
+			return QString::number(minutes);
+		}));
 
 	const auto soundId = ControlId(u"reminder_sound"_q);
 	const auto sound = builder.addButton({
@@ -630,16 +672,24 @@ void BuildMessageReminderRows(SectionBuilder &builder) {
 	}
 }
 
-void BuildChatLockRows(SectionBuilder &builder) {
-	const auto controller = builder.controller();
+void BuildAutomationRows(SectionBuilder &builder) {
+	AddGroupTitle(builder, tr::lng_fenix_section_auto());
+	AddAutoAnswerRows(builder);
+	AddReminderRows(builder);
+	AddGroupCaption(
+		builder,
+		JoinedText(
+			tr::lng_fenix_auto_answer_about(),
+			tr::lng_fenix_reminder_about()));
+}
 
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_fenix_chat_lock_section());
+void AddChatLockRow(SectionBuilder &builder) {
+	const auto controller = builder.controller();
 
 	AddAction(
 		builder,
 		u"chat_lock_password"_q,
-		tr::lng_fenix_chat_lock_change_common(),
+		tr::lng_fenix_chat_lock_section(),
 		&st::menuIconLock,
 		{ u"lock"_q, u"password"_q, u"passcode"_q },
 		[=] {
@@ -653,23 +703,49 @@ void BuildChatLockRows(SectionBuilder &builder) {
 		});
 }
 
-void BuildHiddenAccountsRows(SectionBuilder &builder) {
+void AddHiddenAccountsRow(SectionBuilder &builder) {
 	const auto controller = builder.controller();
-
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_fenix_hidden_accounts());
 
 	AddAction(
 		builder,
 		u"hidden_accounts"_q,
-		tr::lng_fenix_hidden_settings(),
-		&st::menuIconStealth,
+		tr::lng_fenix_hidden_accounts(),
+		&st::menuIconUserHide,
 		{ u"hidden"_q, u"hide"_q, u"accounts"_q },
 		[=] {
 			if (controller) {
 				Fenix::ShowHiddenAccountsSettings(controller);
 			}
 		});
+}
+
+void BuildPrivacyRows(SectionBuilder &builder) {
+	AddGroupTitle(builder, tr::lng_fenix_section_privacy());
+
+	AddToggle(
+		builder,
+		u"ghost_mode"_q,
+		tr::lng_fenix_ghost_mode(),
+		&st::novagramMenuIconGhost,
+		{ u"ghost"_q, u"offline"_q, u"online"_q, u"stealth"_q },
+		[] { return Fenix::Get().ghostMode(); },
+		[](bool value) { Fenix::Get().setGhostMode(value); },
+		Fenix::Get().ghostModeValue());
+
+	AddToggle(
+		builder,
+		u"story_ghost"_q,
+		tr::lng_fenix_story_ghost(),
+		&st::menuIconStealth,
+		{ u"stories"_q, u"ghost"_q, u"anonymous"_q, u"stealth"_q },
+		[] { return Fenix::Get().ghostStory(); },
+		[](bool value) { Fenix::Get().setGhostStory(value); },
+		Fenix::Get().ghostStoryValue());
+
+	AddChatLockRow(builder);
+	AddHiddenAccountsRow(builder);
+
+	AddGroupCaption(builder, tr::lng_fenix_ghost_mode_about());
 }
 
 void ShowAdminFoldersResult(
@@ -734,9 +810,6 @@ void BuildAdminFoldersRows(SectionBuilder &builder) {
 			.shown = folders->enabledValue(),
 		})
 		: nullptr;
-
-	builder.addSkip();
-	builder.addDividerText(tr::lng_fenix_admin_folders_about());
 
 	if (!controller || !toggle || !refresh) {
 		return;
@@ -808,9 +881,8 @@ void BuildAdminFoldersRows(SectionBuilder &builder) {
 	}, toggle->lifetime());
 }
 
-void BuildAutoAcceptJoinRows(SectionBuilder &builder) {
-	builder.addSkip();
-	builder.addSubsectionTitle(tr::lng_fenix_section_channels());
+void BuildGroupsAndChannelsRows(SectionBuilder &builder) {
+	AddGroupTitle(builder, tr::lng_fenix_section_groups_channels());
 
 	AddToggle(
 		builder,
@@ -822,10 +894,9 @@ void BuildAutoAcceptJoinRows(SectionBuilder &builder) {
 		[](bool value) { Fenix::Get().setAutoAcceptJoin(value); },
 		Fenix::Get().autoAcceptJoinValue());
 
-	builder.addSkip();
-	builder.addDividerText(tr::lng_fenix_auto_accept_join_about());
-
 	BuildAdminFoldersRows(builder);
+
+	AddGroupCaption(builder, tr::lng_fenix_groups_channels_about());
 }
 
 class FenixSection : public Section<FenixSection> {
@@ -846,19 +917,15 @@ const auto kMeta = BuildHelper({
 	.title = &tr::lng_fenix_features,
 	.icon = &st::menuIconShowInFolder,
 }, [](SectionBuilder &builder) {
+	BuildHeader(builder);
+	BuildPrivacyRows(builder);
 	BuildMessagesRows(builder);
-	BuildStoriesRows(builder);
-	BuildStopAutoDownloadRow(builder);
+	BuildSendingRows(builder);
+	BuildVoiceAndCallsRows(builder);
+	BuildAutomationRows(builder);
 	BuildInterfaceRows(builder);
-	BuildTranslitRows(builder);
-	BuildConfirmSendRows(builder);
-	BuildVoiceChangerRows(builder);
-	BuildCallRecordingRows(builder);
-	BuildAutoAnswerRows(builder);
-	BuildMessageReminderRows(builder);
-	BuildChatLockRows(builder);
-	BuildHiddenAccountsRows(builder);
-	BuildAutoAcceptJoinRows(builder);
+	BuildDataRows(builder);
+	BuildGroupsAndChannelsRows(builder);
 });
 
 const SectionBuildMethod kFenixSection = kMeta.build;

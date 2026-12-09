@@ -9307,6 +9307,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 // Novagram Features
 "lng_fenix_features" = "Novagram Features";
+"lng_fenix_features_about" = "Extra features for all chats. Settings for a single chat are in that chat's menu, under Novagram Features.";
 "lng_fenix_section_privacy" = "Privacy";
 "lng_fenix_section_messages" = "Messages";
 "lng_fenix_ghost_mode" = "Ghost Mode";
@@ -9412,6 +9413,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_fenix_join_requests_declined" = "Requests declined.";
 "lng_fenix_join_requests_error" = "Something went wrong.";
 "lng_fenix_section_channels" = "Channels";
+"lng_fenix_section_sending" = "Sending messages";
+"lng_fenix_section_voice_calls" = "Voice and calls";
+"lng_fenix_section_auto" = "Auto-answer and reminders";
+"lng_fenix_section_data_storage" = "Data and storage";
+"lng_fenix_section_groups_channels" = "Groups and channels";
+"lng_fenix_groups_channels_about" = "Join requests are approved automatically in groups and channels where you can add members. Admin folders gather the ones you own or manage into four folders.";
 "lng_fenix_auto_accept_join" = "Auto-accept join requests";
 "lng_fenix_auto_accept_join_about" = "Automatically approves join requests in channels and groups where you can add members.";
 "lng_fenix_join_all_accounts" = "Join with all accounts";
@@ -9524,6 +9531,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_fenix_reminder_delay" = "Reminder delay (minutes)";
 "lng_fenix_reminder_delay_ph" = "Minutes (1–59)";
 "lng_fenix_reminder_sound" = "Reminder sound";
+"lng_fenix_reminder_about" = "If a private message stays unread for the set number of minutes, its notification is shown once more.";
 "lng_fenix_reminder_sound_notification" = "Notification tone";
 "lng_fenix_reminder_sound_alarm" = "Alarm tone";
 "lng_fenix_reminder_sound_ringtone" = "Ringtone";
@@ -9531,6 +9539,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_fenix_voice_changer" = "Voice changer";
 "lng_fenix_voice_changer_messages" = "Voice messages";
 "lng_fenix_voice_changer_calls" = "Calls";
+"lng_fenix_voice_changer_in_calls" = "Voice changer in calls";
 "lng_fenix_voice_changer_about" = "Record voice messages and talk in calls in another voice: robot, woman, child and more. A right click on the microphone button and the call window open it too.";
 "lng_fenix_voice_changer_current" = "Voice changer: {effect}";
 "lng_fenix_voice_off" = "Off";

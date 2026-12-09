@@ -333,6 +333,12 @@ void Settings::setAutoAnswerText(const QString &value) {
 	}
 	_autoAnswerText = value;
 	save();
+	_autoAnswerTextChanges.fire_copy(value);
+}
+
+rpl::producer<QString> Settings::autoAnswerTextValue() const {
+	return rpl::single(_autoAnswerText)
+		| rpl::then(_autoAnswerTextChanges.events());
 }
 
 bool Settings::messageReminder() const {
@@ -368,6 +374,12 @@ void Settings::setMessageReminderDelay(int minutes) {
 	}
 	_messageReminderDelay = clamped;
 	save();
+	_messageReminderDelayChanges.fire_copy(clamped);
+}
+
+rpl::producer<int> Settings::messageReminderDelayValue() const {
+	return rpl::single(_messageReminderDelay)
+		| rpl::then(_messageReminderDelayChanges.events());
 }
 
 ReminderSound Settings::messageReminderSound() const {

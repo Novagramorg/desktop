@@ -128,6 +128,7 @@ public:
 
 	[[nodiscard]] QString autoAnswerText() const;
 	void setAutoAnswerText(const QString &value);
+	[[nodiscard]] rpl::producer<QString> autoAnswerTextValue() const;
 
 	// Unread message reminder: if an incoming private message stays unread for
 	// [messageReminderDelay] minutes, re-surface its notification once.
@@ -138,6 +139,7 @@ public:
 
 	[[nodiscard]] int messageReminderDelay() const;
 	void setMessageReminderDelay(int minutes);
+	[[nodiscard]] rpl::producer<int> messageReminderDelayValue() const;
 
 	[[nodiscard]] ReminderSound messageReminderSound() const;
 	void setMessageReminderSound(ReminderSound value);
@@ -235,10 +237,12 @@ private:
 	bool _autoAnswer = false;
 	rpl::event_stream<bool> _autoAnswerChanges;
 	QString _autoAnswerText;
+	rpl::event_stream<QString> _autoAnswerTextChanges;
 
 	bool _messageReminder = false;
 	rpl::event_stream<bool> _messageReminderChanges;
 	int _messageReminderDelay = 5;
+	rpl::event_stream<int> _messageReminderDelayChanges;
 	ReminderSound _messageReminderSound = ReminderSound::Notification;
 	rpl::event_stream<ReminderSound> _messageReminderSoundChanges;
 
