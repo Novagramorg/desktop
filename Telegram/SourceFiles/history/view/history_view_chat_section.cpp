@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/view/history_view_chat_section.h"
 
 #include "fenix/confirm_send.h"
+#include "fenix/outgoing_text.h"
 #include "fenix/special_forward.h"
 #include "history/admin_log/history_admin_log_section.h"
 #include "history/view/controls/history_view_top_controls.h"
@@ -468,6 +469,9 @@ ChatWidget::ChatWidget(
 		_scroll.get(),
 		controller->chatStyle(),
 		static_cast<HistoryView::CornerButtonsDelegate*>(this)) {
+	_fenixTranslator = std::make_unique<Fenix::OutgoingTranslator>(
+		&session());
+
 	controller->chatStyle()->paletteChanged(
 	) | rpl::on_next([=] {
 		_scroll->updateBars();
@@ -2373,7 +2377,7 @@ Api::SendAction ChatWidget::prepareSendAction(
 void ChatWidget::send() {
 	if (_composeControls->getTextWithAppliedMarkdown().text.isEmpty()) {
 		if (const auto page = _composeControls->shownRichMessage()) {
-			sendRichDraft(page, {});
+			fenixSendRichDraft(page, {});
 		}
 		return;
 	}
@@ -2416,7 +2420,7 @@ void ChatWidget::sendVoice(const ComposeControls::VoiceToSend &data) {
 
 void ChatWidget::send(Api::SendOptions options) {
 	if (const auto page = _composeControls->shownRichMessage()) {
-		sendRichDraft(page, options);
+		fenixSendRichDraft(page, options);
 		return;
 	}
 	if (!options.scheduled) {
@@ -2428,11 +2432,21 @@ void ChatWidget::send(Api::SendOptions options) {
 		}
 	}
 
-	sendTextWithTags(
-		_composeControls->getTextWithAppliedMarkdown(),
-		true,
-		options,
-		nullptr);
+	const auto text = _composeControls->getTextWithAppliedMarkdown();
+	const auto translating = _fenixTranslator->translateBeforeSend(
+		_peer,
+		text,
+		controller()->uiShow(),
+		[=](TextWithTags translated) {
+			sendTextWithTags(std::move(translated), true, options, nullptr);
+		});
+	if (!translating) {
+		sendTextWithTags(
+			Fenix::PrepareForSend(_peer, text),
+			true,
+			options,
+			nullptr);
+	}
 }
 
 void ChatWidget::supportInitAutocomplete() {
@@ -2580,6 +2594,14 @@ void ChatWidget::sendRichDraft(
 	finishSending(options);
 }
 
+void ChatWidget::fenixSendRichDraft(
+		std::shared_ptr<const Iv::RichPage> page,
+		Api::SendOptions options) {
+	if (!_fenixTranslator->holdRichMessage(_peer, controller()->uiShow())) {
+		sendRichDraft(Fenix::WithAutoText(_peer, std::move(page)), options);
+	}
+}
+
 void ChatWidget::sendRichDraftWithoutFormatting(
 		std::shared_ptr<const Iv::RichPage> page,
 		Api::SendOptions options) {
@@ -2606,6 +2628,8 @@ void ChatWidget::sendTextWithTags(
 	if (!options.scheduled) {
 		_cornerButtons.clearReplyReturns();
 	}
+
+	textWithTags = Fenix::ApplyDefaultTextStyle(std::move(textWithTags));
 
 	auto message = Api::MessageToSend(prepareSendAction(options));
 	message.textWithTags = textWithTags;

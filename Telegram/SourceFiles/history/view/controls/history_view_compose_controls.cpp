@@ -66,6 +66,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/stickers/data_stickers.h"
 #include "data/stickers/data_custom_emoji.h"
 #include "data/data_web_page.h"
+#include "fenix/one_time_voice.h"
 #include "storage/storage_account.h"
 #include "api/api_global_privacy.h"
 #include "apiwrap.h"
@@ -4492,6 +4493,10 @@ void ComposeControls::initVoiceRecordBar() {
 			}
 		}
 		return false;
+	});
+	_voiceRecordBar->setTTLDefaultFilter([=] {
+		const auto peer = _history ? _history->peer.get() : nullptr;
+		return peer && Fenix::GetOneTimeVoice().isEnabled(peer->id);
 	});
 
 	_voiceRecordBar->recordingTipRequests(

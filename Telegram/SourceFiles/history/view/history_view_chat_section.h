@@ -60,6 +60,10 @@ namespace Iv {
 struct RichPage;
 } // namespace Iv
 
+namespace Fenix {
+class OutgoingTranslator;
+} // namespace Fenix
+
 namespace Data {
 class RepliesList;
 class ForumTopic;
@@ -383,6 +387,9 @@ private:
 	void sendRichDraftWithoutFormatting(
 		std::shared_ptr<const Iv::RichPage> page,
 		Api::SendOptions options);
+	void fenixSendRichDraft(
+		std::shared_ptr<const Iv::RichPage> page,
+		Api::SendOptions options);
 	void sendWithTextOverride(
 		TextWithEntities text,
 		Api::SendOptions options,
@@ -616,6 +623,7 @@ private:
 	Ui::Controls::SwipeBackResult _swipeBackData;
 
 	SendPaymentHelper _sendPayment;
+	std::unique_ptr<Fenix::OutgoingTranslator> _fenixTranslator;
 
 	int _lastScrollTop = 0;
 	int _scrollTopDelta = 0;

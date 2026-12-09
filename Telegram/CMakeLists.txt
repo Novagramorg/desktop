@@ -1002,6 +1002,8 @@ PRIVATE
     fenix/edit_history.h
     fenix/one_time_voice.cpp
     fenix/one_time_voice.h
+    fenix/outgoing_text.cpp
+    fenix/outgoing_text.h
     fenix/text_style_box.cpp
     fenix/text_style_box.h
     fenix/auto_accept_join.cpp

@@ -5,8 +5,8 @@ Per-chat "Auto-translate" target language for OUTGOING messages. When a target
 language is set for a chat, pressing Send first translates the typed text to
 that language (via Telegram's messages.translateText) and then sends the
 translation. Equivalent of the Android org.fenixuz.utils.AutoTranslate engine
-(storage half) — the send-path hook lives in HistoryWidget and the language
-picker in the chat menu.
+(storage half) — the send-path hook lives in fenix/outgoing_text and the
+language picker in the chat menu.
 
 Storage: JSON file at cWorkingDir()/tdata/fenix_autotranslate.json
 */
