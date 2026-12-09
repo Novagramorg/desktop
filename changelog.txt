@@ -1,3 +1,10 @@
+7.3.5 (09.12.26)
+
+- Record video calls to mp4 and choose the recording quality.
+- Send messages in Latin or Cyrillic, in all chats or in one chat.
+- Auto-translate, auto text and text style work in every chat view.
+- A tidier Novagram Features page with Ghost Mode in it.
+
 7.3.4 beta (29.10.26)
 
 - Search apps, channels, posts and media in the search tabs.
