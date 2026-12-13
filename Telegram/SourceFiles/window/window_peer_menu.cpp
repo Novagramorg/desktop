@@ -155,6 +155,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_share_box.h"
 #include "styles/style_window.h" // st::windowMinWidth
 #include "styles/style_menu_icons.h"
+#include "styles/style_fenix.h"
 #include "styles/style_premium.h"
 #include "styles/style_wallet.h"
 
@@ -1279,7 +1280,7 @@ void Filler::addFenixHeartEffect() {
 		controller->showToast(Fenix::GetHeartEffect().toggle(peerId)
 			? tr::lng_fenix_heart_effect_enabled(tr::now)
 			: tr::lng_fenix_heart_effect_disabled(tr::now));
-	}, &st::menuIconReactions);
+	}, &st::novagramMenuIconHeart);
 }
 
 void Filler::addFenixChatPreview() {

@@ -12,6 +12,7 @@ using "calls/calls.style";
 novagramMenuIconEditHistory: icon {{ "menu/edited_status", menuIconColor }};
 novagramMenuIconRoundVideo: icon {{ "menu/novagram_round_video-24x24", menuIconColor }};
 novagramMenuIconGhost: icon {{ "menu/ghost", menuIconColor }};
+novagramMenuIconHeart: icon {{ "chat/input_like", menuIconColor }};
 
 // Settings > Novagram > About: the header.
 novagramAboutLogoTop: 24px;
