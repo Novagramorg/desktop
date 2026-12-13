@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "api/api_text_entities.h"
 #include "api/api_bot.h"
 #include "fenix/confirm_send.h"
+#include "fenix/heart_effect.h"
 #include "fenix/one_time_voice.h"
 #include "fenix/outgoing_text.h"
 #include "fenix/translit/translit.h"
@@ -5884,6 +5885,7 @@ void HistoryWidget::send(Api::SendOptions options) {
 	}
 	const auto history = _history;
 	const auto text = _field->getTextWithAppliedMarkdown();
+	Fenix::AddHeartEffect(history, text, options);
 	const auto translating = _fenixTranslator->translateBeforeSend(
 		history->peer,
 		text,

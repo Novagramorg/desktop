@@ -1000,6 +1000,8 @@ PRIVATE
     fenix/deleted_msg.h
     fenix/edit_history.cpp
     fenix/edit_history.h
+    fenix/heart_effect.cpp
+    fenix/heart_effect.h
     fenix/one_time_voice.cpp
     fenix/one_time_voice.h
     fenix/outgoing_text.cpp

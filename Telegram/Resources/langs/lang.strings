@@ -9381,6 +9381,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_fenix_text_style_quote" = "Quote";
 "lng_fenix_auto_text" = "Auto-text (signature)";
 "lng_fenix_auto_text_on" = "Auto-text: on ✓";
+"lng_fenix_heart_effect" = "Heart effect";
+"lng_fenix_heart_effect_on" = "Heart effect: on ✓";
+"lng_fenix_heart_effect_enabled" = "Adds Telegram's ❤️ effect to the text messages you send in this chat. If you pick an effect yourself, yours is used.";
+"lng_fenix_heart_effect_disabled" = "Heart effect is off in this chat.";
 "lng_fenix_auto_text_placeholder" = "Text added to every message you send here";
 "lng_fenix_chat_id" = "Chat ID";
 "lng_fenix_chat_id_copied" = "ID copied";

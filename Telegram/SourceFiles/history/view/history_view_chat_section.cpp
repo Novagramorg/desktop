@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/view/history_view_chat_section.h"
 
 #include "fenix/confirm_send.h"
+#include "fenix/heart_effect.h"
 #include "fenix/outgoing_text.h"
 #include "fenix/special_forward.h"
 #include "fenix/translit/translit.h"
@@ -2438,6 +2439,9 @@ void ChatWidget::send(Api::SendOptions options) {
 	}
 
 	const auto text = _composeControls->getTextWithAppliedMarkdown();
+	if (!_repliesRootId && !_sublist) {
+		Fenix::AddHeartEffect(_history, text, options);
+	}
 	const auto translating = _fenixTranslator->translateBeforeSend(
 		_peer,
 		text,

@@ -63,6 +63,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "fenix/auto_translate.h"
 #include "fenix/chat_preview_state.h"
 #include "fenix/fenix_settings.h"
+#include "fenix/heart_effect.h"
 #include "fenix/hidden_accounts.h"
 #include "fenix/one_time_voice.h"
 #include "fenix/text_style_box.h"
@@ -356,6 +357,7 @@ private:
 	void addFenixTextStyle();
 	void addFenixOutgoingScript();
 	void addFenixAutoText();
+	void addFenixHeartEffect();
 	void addFenixJoinAllAccounts();
 	void addFenixJoinRequests();
 	void addFenixChatId();
@@ -1264,6 +1266,22 @@ void Filler::addFenixAutoText() {
 	}, &st::menuIconTopics);
 }
 
+void Filler::addFenixHeartEffect() {
+	if (!_peer || _topic || _sublist || !Fenix::HeartEffectOffered(_peer)) {
+		return;
+	}
+	const auto peerId = _peer->id;
+	const auto controller = _controller;
+	const auto enabled = Fenix::GetHeartEffect().isEnabled(peerId);
+	_addAction(enabled
+		? tr::lng_fenix_heart_effect_on(tr::now)
+		: tr::lng_fenix_heart_effect(tr::now), [=] {
+		controller->showToast(Fenix::GetHeartEffect().toggle(peerId)
+			? tr::lng_fenix_heart_effect_enabled(tr::now)
+			: tr::lng_fenix_heart_effect_disabled(tr::now));
+	}, &st::menuIconReactions);
+}
+
 void Filler::addFenixChatPreview() {
 	// Ghost preview: open a chat to read it without sending any read receipt
 	// (no blue checks, no "listened/watched"). Suppression is scoped to this
@@ -1428,6 +1446,7 @@ void Filler::fillFenixActions() {
 	addFenixTextStyle();
 	addFenixOutgoingScript();
 	addFenixAutoText();
+	addFenixHeartEffect();
 	addFenixJoinAllAccounts();
 	addFenixJoinRequests();
 	addFenixDeletedMessages();
