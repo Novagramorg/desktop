@@ -1184,9 +1184,9 @@ void Filler::addFenixOneTimeVoice() {
 	}
 	const auto peerId = _peer->id;
 	const auto enabled = Fenix::GetOneTimeVoice().isEnabled(peerId);
-	_addAction(enabled
+	_addAction(Ui::Text::FixAmpersandInAction(enabled
 		? tr::lng_fenix_one_time_voice_on(tr::now)
-		: tr::lng_fenix_one_time_voice(tr::now), [=] {
+		: tr::lng_fenix_one_time_voice(tr::now)), [=] {
 		Fenix::GetOneTimeVoice().toggle(peerId);
 	}, &st::menuIconTTL);
 }
