@@ -5,6 +5,7 @@ This file is part of Novagram Desktop, a fork of Telegram Desktop by Vipads LLC.
 
 #include "boxes/about_box.h"
 #include "core/file_utilities.h"
+#include "data/data_chat_participant_status.h"
 #include "fenix/fenix_deep_links.h"
 #include "lang/lang_keys.h"
 #include "settings/settings_builder.h"
@@ -75,10 +76,11 @@ void AddValueLine(
 			font->height);
 	}, line->lifetime());
 	line->paintRequest() | rpl::on_next([=] {
-		auto p = Painter(line);
+		auto p = QPainter(line);
 		p.setFont(font);
 		p.setPen(st::novagramAboutValueFg);
-		p.drawTextLeft(
+		Ui::DrawTextLeft(
+			p,
 			0,
 			0,
 			line->width(),

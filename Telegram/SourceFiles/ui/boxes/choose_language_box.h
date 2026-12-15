@@ -17,7 +17,8 @@ namespace Ui {
 
 class GenericBox;
 
-[[nodiscard]] QString LanguageNameTranslated(const QString &twoLetterCode);
+[[nodiscard]] std::vector<LanguageId> TranslationLanguages();
+[[nodiscard]] QString LanguageNameTranslated(const QString &code);
 [[nodiscard]] QString LanguageNameLocal(LanguageId id);
 [[nodiscard]] QString LanguageName(LanguageId id);
 [[nodiscard]] QString LanguageNameNative(LanguageId id);
@@ -31,10 +32,16 @@ void ChooseLanguageBox(
 	Fn<void(std::vector<LanguageId>)> callback,
 	std::vector<LanguageId> selected,
 	bool multiselect,
-	Fn<bool(LanguageId)> toggleCheck,
-	// Novagram: when true, single-select mode shows a leading "Off" row that
-	// invokes the callback with an empty list (used to disable a per-chat
-	// option such as auto-translate).
-	bool addNone = false);
+	Fn<bool(LanguageId)> toggleCheck);
+void ChooseLanguagesBox(
+	not_null<GenericBox*> box,
+	rpl::producer<QString> title,
+	rpl::producer<QString> confirm,
+	Fn<void(std::vector<LanguageId>)> callback);
+void ChooseLanguageOrNoneBox(
+	not_null<GenericBox*> box,
+	rpl::producer<QString> title,
+	Fn<void(std::vector<LanguageId>)> callback,
+	std::vector<LanguageId> selected);
 
 } // namespace Ui

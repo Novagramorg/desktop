@@ -251,7 +251,7 @@ void AddClearSavedHistoryRow(SectionBuilder &builder) {
 						tr::lng_fenix_saved_history_cleared(tr::now));
 					close();
 				},
-				.confirmText = tr::lng_local_storage_clear_some(),
+				.confirmText = tr::lng_fenix_deleted_messages_clear(),
 				.confirmStyle = &st::attentionBoxButton,
 			}));
 		},

@@ -369,7 +369,7 @@ int RecordingRow::resizeGetHeight(int newWidth) {
 }
 
 void RecordingRow::paintEvent(QPaintEvent *e) {
-	auto p = Painter(this);
+	auto p = QPainter(this);
 	const auto &st = st::peerListBoxItem;
 	p.fillRect(e->rect(), isOver() ? st::windowBgOver : st::windowBg);
 	paintRipple(p, 0, 0);
@@ -385,14 +385,16 @@ void RecordingRow::paintEvent(QPaintEvent *e) {
 	const auto available = std::max(width() - left - photo.x(), 0);
 	p.setPen(st::contactsNameFg);
 	p.setFont(st::semiboldFont);
-	p.drawTextLeft(
+	Ui::DrawTextLeft(
+		p,
 		left,
 		st.namePosition.y(),
 		width(),
 		st::semiboldFont->elided(_file.name, available));
 	p.setPen(st::contactsStatusFg);
 	p.setFont(st::contactsStatusFont);
-	p.drawTextLeft(
+	Ui::DrawTextLeft(
+		p,
 		left,
 		st.statusPosition.y(),
 		width(),

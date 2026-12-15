@@ -81,6 +81,7 @@ void JoinOne(
 				return;
 			}
 			session->api().request(MTPchannels_JoinChannel(
+				MTP_flags(0),
 				channel->inputChannel()
 			)).done([=](const MTPmessages_ChatInviteJoinResult &result) {
 				result.match([&](const MTPDmessages_chatInviteJoinResultOk &data) {

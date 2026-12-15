@@ -12,6 +12,7 @@ This file is part of Novagram Desktop, a fork of Telegram Desktop by Vipads LLC.
 
 #include <atomic>
 #include <cstring>
+#include <optional>
 #include <vector>
 
 namespace Fenix::Voice {
@@ -20,7 +21,7 @@ namespace {
 // Hands everything to the module it wraps, which keeps doing the work; only
 // the microphone's sound is changed on its way to WebRTC (the audio
 // transport), the same way webrtc's own ADMWrapper watches it. Not final:
-// rtc::make_ref_counted derives from it.
+// webrtc::make_ref_counted derives from it.
 class VoiceChangerModule
 	: public webrtc::AudioDeviceModule
 	, public webrtc::AudioTransport {
@@ -54,7 +55,7 @@ public:
 		uint32_t currentMicLevel,
 		bool keyPressed,
 		uint32_t &newMicLevel,
-		absl::optional<int64_t> estimatedCaptureTimeNS) override;
+		std::optional<int64_t> estimatedCaptureTimeNS) override;
 	int32_t NeedMorePlayData(
 		size_t nSamples,
 		size_t nBytesPerSample,
@@ -257,7 +258,7 @@ public:
 	int32_t GetPlayoutUnderrunCount() const override {
 		return _inner->GetPlayoutUnderrunCount();
 	}
-	absl::optional<Stats> GetStats() const override {
+	std::optional<Stats> GetStats() const override {
 		return _inner->GetStats();
 	}
 #if defined(WEBRTC_IOS)
@@ -364,7 +365,7 @@ int32_t VoiceChangerModule::RecordedDataIsAvailable(
 		currentMicLevel,
 		keyPressed,
 		newMicLevel,
-		absl::nullopt);
+		std::nullopt);
 }
 
 int32_t VoiceChangerModule::RecordedDataIsAvailable(
@@ -378,7 +379,7 @@ int32_t VoiceChangerModule::RecordedDataIsAvailable(
 		uint32_t currentMicLevel,
 		bool keyPressed,
 		uint32_t &newMicLevel,
-		absl::optional<int64_t> estimatedCaptureTimeNS) {
+		std::optional<int64_t> estimatedCaptureTimeNS) {
 	const auto transport = _transport.load(std::memory_order_acquire);
 	if (!transport) {
 		return 0;
@@ -483,7 +484,7 @@ AudioDeviceModuleCreator WrapCallAudioDeviceModule(
 		if (!inner) {
 			return inner;
 		}
-		return rtc::make_ref_counted<VoiceChangerModule>(
+		return webrtc::make_ref_counted<VoiceChangerModule>(
 			std::move(inner),
 			source,
 			tap);

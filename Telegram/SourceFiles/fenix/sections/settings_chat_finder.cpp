@@ -6,6 +6,7 @@ This file is part of Novagram Desktop, a fork of Telegram Desktop by Vipads LLC.
 #include "apiwrap.h"
 #include "base/timer.h"
 #include "base/weak_ptr.h"
+#include "data/data_chat_participant_status.h"
 #include "data/data_session.h"
 #include "lang/lang_keys.h"
 #include "lottie/lottie_icon.h"

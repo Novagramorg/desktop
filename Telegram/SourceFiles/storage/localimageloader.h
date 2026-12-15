@@ -7,8 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
-#include "base/variant.h"
 #include "api/api_common.h"
+#include "base/variant.h"
 
 #include <memory>
 
@@ -226,6 +226,7 @@ struct FilePrepareResult {
 	std::shared_ptr<Ui::PreparedFileArchive> archive;
 	std::shared_ptr<Storage::ArchiveEntries> archiveEntries;
 	QString transcodedTempPath;
+	std::shared_ptr<const QString> temporaryPath;
 
 	std::vector<MTPInputDocument> attachedStickers;
 
@@ -274,6 +275,7 @@ public:
 		uint64 idOverride = 0;
 		QString displayName;
 		bool roundVideo = false;
+		std::shared_ptr<const QString> temporaryPath;
 	};
 
 	struct VoiceArgs {
@@ -282,6 +284,7 @@ public:
 		crl::time duration = 0;
 		VoiceWaveform waveform;
 		bool video = false;
+		std::shared_ptr<Media::Encode::VideoSource> videoSource;
 		FileLoadTo to;
 		TextWithTags caption;
 	};
@@ -296,6 +299,7 @@ public:
 
 	struct ProcessArgs {
 		bool generateGoodThumbnail = true;
+		bool allowVideoTranscode = true;
 	};
 	void process(ProcessArgs &&args);
 
@@ -340,14 +344,17 @@ private:
 	crl::time _duration = 0;
 	VoiceWaveform _waveform;
 	SendMediaType _type;
+	std::shared_ptr<Media::Encode::VideoSource> _videoSource;
 	TextWithTags _caption;
 	bool _spoiler = false;
 	bool _forceFile = false;
 	bool _roundVideo = false;
+	bool _invalidVoiceFile = false;
 	bool _sendLargePhotos = false;
 	std::shared_ptr<Media::Encode::Job> _animationJob;
 	bool _animationAsGif = true;
 	std::shared_ptr<Ui::PreparedFileArchive> _archive;
+	std::shared_ptr<const QString> _temporaryPath;
 
 	std::shared_ptr<FilePrepareResult> _result;
 

@@ -7,68 +7,62 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "calls/calls_panel.h"
 
+#include "apiwrap.h"
+#include "base/platform/base_platform_info.h"
+#include "base/event_filter.h"
+#include "base/power_save_blocker.h"
 #include "boxes/peers/replace_boost_box.h" // CreateUserpicsWithMoreBadge
-#include "calls/calls_panel_background.h"
-#include "calls/calls_rate_call.h"
-#include "data/data_photo.h"
-#include "data/data_session.h"
-#include "data/data_user.h"
-#include "data/data_file_origin.h"
-#include "data/data_photo_media.h"
-#include "data/data_cloud_file.h"
-#include "data/data_changes.h"
-#include "fenix/call_recording_button.h"
-#include "fenix/voice/voice_changer.h"
 #include "calls/group/calls_group_common.h"
 #include "calls/group/calls_group_invite_controller.h"
 #include "calls/ui/calls_device_menu.h"
 #include "calls/calls_emoji_fingerprint.h"
 #include "calls/calls_instance.h"
+#include "calls/calls_panel_background.h"
+#include "calls/calls_rate_call.h"
 #include "calls/calls_signal_bars.h"
 #include "calls/calls_userpic.h"
 #include "calls/calls_video_bubble.h"
 #include "calls/calls_video_incoming.h"
 #include "calls/calls_window.h"
-#include "ui/platform/ui_platform_window_title.h"
-#include "ui/controls/call_button.h"
-#include "ui/widgets/buttons.h"
-#include "ui/widgets/labels.h"
-#include "ui/widgets/popup_menu.h"
-#include "ui/widgets/shadow.h"
-#include "ui/widgets/tooltip.h"
-#include "ui/widgets/rp_window.h"
-#include "ui/layers/layer_manager.h"
-#include "ui/layers/generic_box.h"
-#include "ui/image/image.h"
-#include "ui/text/format_values.h"
-#include "ui/wrap/fade_wrap.h"
-#include "ui/wrap/padding_wrap.h"
-#include "ui/platform/ui_platform_utility.h"
-#include "ui/gl/gl_surface.h"
-#include "ui/gl/gl_shader.h"
-#include "ui/toast/toast.h"
-#include "ui/empty_userpic.h"
-#include "ui/emoji_config.h"
-#include "ui/painter.h"
-#include "ui/rect.h"
-#include "ui/integration.h"
 #include "core/application.h"
 #include "core/core_settings.h"
+#include "data/data_changes.h"
+#include "data/data_cloud_file.h"
+#include "data/data_photo.h"
+#include "data/data_session.h"
+#include "data/data_user.h"
+#include "fenix/call_recording_button.h"
+#include "fenix/voice/voice_changer.h"
 #include "lang/lang_keys.h"
 #include "main/session/session_show.h"
 #include "main/main_session.h"
-#include "apiwrap.h"
-#include "platform/platform_specific.h"
-#include "base/event_filter.h"
-#include "base/platform/base_platform_info.h"
-#include "base/power_save_blocker.h"
 #include "media/streaming/media_streaming_utility.h"
-#include "window/main_window.h"
-#include "window/window_controller.h"
-#include "window/window_unlock_passcode_box.h"
+#include "ui/controls/call_button.h"
+#include "ui/controls/menu_volume_item.h"
+#include "ui/gl/gl_surface.h"
+#include "ui/layers/generic_box.h"
+#include "ui/layers/layer_manager.h"
+#include "ui/platform/ui_platform_utility.h"
+#include "ui/platform/ui_platform_window_title.h"
+#include "ui/text/format_values.h"
+#include "ui/toast/toast.h"
+#include "ui/widgets/buttons.h"
+#include "ui/widgets/labels.h"
+#include "ui/widgets/popup_menu.h"
+#include "ui/widgets/rp_window.h"
+#include "ui/widgets/tooltip.h"
+#include "ui/wrap/fade_wrap.h"
+#include "ui/wrap/padding_wrap.h"
+#include "ui/integration.h"
+#include "ui/painter.h"
+#include "ui/rect.h"
 #include "webrtc/webrtc_create_adm.h"
 #include "webrtc/webrtc_environment.h"
 #include "webrtc/webrtc_video_track.h"
+#include "window/main_window.h"
+#include "window/window_controller.h"
+#include "window/window_unlock_passcode_box.h"
+
 #include "styles/style_calls.h"
 #include "styles/style_chat_helpers.h"
 #include "styles/style_fenix.h"
@@ -409,7 +403,9 @@ void Panel::initWidget() {
 }
 
 void Panel::initControls() {
-	createPinOnTop();
+	if (!Platform::IsWayland()) {
+		createPinOnTop();
+	}
 
 	// Novagram voice changer: next to "pin on top", as Android's call
 	// screen has it at the top; it moves over when that one hides.
@@ -418,10 +414,12 @@ void Panel::initControls() {
 		wrap ? wrap : widget().get(),
 		(wrap != nullptr),
 		uiShow());
-	_pinOnTop->shownValue(
-	) | rpl::skip(1) | rpl::on_next([=] {
-		updateControlsGeometry();
-	}, _voiceChanger->lifetime());
+	if (_pinOnTop) {
+		_pinOnTop->shownValue(
+		) | rpl::skip(1) | rpl::on_next([=] {
+			updateControlsGeometry();
+		}, _voiceChanger->lifetime());
+	}
 
 	_record = base::make_unique_q<Fenix::CallRecordButton>(
 		widget(),
@@ -1065,7 +1063,9 @@ void Panel::showControls() {
 	Expects(_call != nullptr);
 
 	widget()->showChildren();
-	_pinOnTop->setVisible(!_fullScreenOrMaximized.current());
+	if (_pinOnTop) {
+		_pinOnTop->setVisible(!_fullScreenOrMaximized.current());
+	}
 	if (_voiceChanger) {
 		_voiceChanger->show();
 	}
@@ -1167,6 +1167,16 @@ void Panel::showDevicesMenu(
 		&Core::App().mediaDevices(),
 		std::move(types),
 		chosen);
+	if (button == _audioDeviceToggle && !_call->conferenceInvite()) {
+		_devicesMenu->addSeparator();
+		Ui::AddVolumeAction(
+			_devicesMenu.get(),
+			_call->playbackVolume() / 200.,
+			crl::guard(_call, [call = _call](float64 value) {
+				call->setPlaybackVolume(base::SafeRound(value * 200));
+			}),
+			_devicesMenu->st().menu);
+	}
 	_devicesMenu->setForcedVerticalOrigin(
 		Ui::PopupMenu::VerticalOrigin::Bottom);
 	_devicesMenu->popup(button->mapToGlobal(QPoint())
@@ -1402,7 +1412,7 @@ void Panel::updateControlsGeometry() {
 	const auto shown = _controlsShownAnimation.value(
 		_controlsShown ? 1. : 0.);
 	if (_fingerprint) {
-#ifndef Q_OS_MAC
+#ifndef Q_OS_MACOS
 		const auto controlsGeometry = _window->controlsGeometry();
 		const auto halfWidth = widget()->width() / 2;
 		const auto controlsWidth = controlsGeometry.width()
@@ -1421,7 +1431,7 @@ void Panel::updateControlsGeometry() {
 		_incoming->setControlsAlignment(minLeft
 			? style::al_left
 			: style::al_right);
-#else // !Q_OS_MAC
+#else // !Q_OS_MACOS
 		const auto minLeft = 0;
 		const auto minRight = 0;
 #endif // _controls

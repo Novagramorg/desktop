@@ -7,6 +7,7 @@ This file is part of Novagram Desktop, a fork of Telegram Desktop by Vipads LLC.
 #include "api/api_sending.h"
 #include "apiwrap.h"
 #include "data/data_media_types.h"
+#include "data/data_messages.h"
 #include "fenix/deleted_msg.h"
 #include "history/history.h"
 #include "history/history_item.h"

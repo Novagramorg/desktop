@@ -53,7 +53,7 @@ private:
 		int contentWidth = 0;
 		QRect bubble;
 	};
-	void paintEmpty(Painter &p);
+	void paintEmpty(QPainter &p);
 
 	std::vector<Entry> _entries;
 	Ui::Text::String _emptyAbout;
@@ -155,7 +155,7 @@ int HistoryInner::resizeGetHeight(int newWidth) {
 }
 
 void HistoryInner::paintEvent(QPaintEvent *e) {
-	auto p = Painter(this);
+	auto p = QPainter(this);
 	if (_entries.empty()) {
 		paintEmpty(p);
 		return;
@@ -194,7 +194,7 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
 	}
 }
 
-void HistoryInner::paintEmpty(Painter &p) {
+void HistoryInner::paintEmpty(QPainter &p) {
 	const auto &epad = st::novagramDeletedEmptyPadding;
 	{
 		auto hq = PainterHighQualityEnabler(p);
