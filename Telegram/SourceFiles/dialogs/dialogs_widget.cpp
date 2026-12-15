@@ -50,6 +50,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "dialogs/dialogs_quick_action.h"
 #include "dialogs/dialogs_search_from_controllers.h"
 #include "dialogs/dialogs_top_bar_suggestion.h"
+#include "fenix/app_update.h"
 #include "fenix/fenix_settings.h"
 #include "history/view/history_view_contact_status.h"
 #include "history/view/history_view_group_call_bar.h"
@@ -545,6 +546,13 @@ Widget::Widget(
 			checker.failed(),
 			checker.ready()
 		) | rpl::on_next([=] {
+			checkUpdateStatus();
+		}, lifetime());
+	} else if (Fenix::AppUpdate::Supported()) {
+		Fenix::AppUpdate::Value(
+		) | rpl::map([](const Fenix::AppUpdate::Status &status) {
+			return (status.state == Fenix::AppUpdate::State::Ready);
+		}) | rpl::distinct_until_changed() | rpl::on_next([=] {
 			checkUpdateStatus();
 		}, lifetime());
 	}
@@ -2679,26 +2687,35 @@ QPixmap Widget::grabForFolderSlideAnimation() {
 }
 
 void Widget::checkUpdateStatus() {
-	Expects(!Core::UpdaterDisabled());
-
 	if (_layout == Layout::Child) {
 		return;
 	}
 
 	using Checker = Core::UpdateChecker;
-	if (Checker().state() == Checker::State::Ready) {
+	using NovagramState = Fenix::AppUpdate::State;
+	const auto novagram = Core::UpdaterDisabled();
+	const auto ready = novagram
+		? (Fenix::AppUpdate::Current().state == NovagramState::Ready)
+		: (Checker().state() == Checker::State::Ready);
+	if (ready) {
 		if (_updateTelegram) {
 			return;
 		}
 		_updateTelegram.create(
 			this,
-			tr::lng_update_telegram(tr::now),
+			(novagram
+				? tr::lng_fenix_update_novagram(tr::now)
+				: tr::lng_update_telegram(tr::now)),
 			st::dialogsUpdateButton,
 			st::dialogsInstallUpdate,
 			st::dialogsInstallUpdateOver,
 			true);
 		_updateTelegram->show();
-		_updateTelegram->setClickedCallback([] {
+		_updateTelegram->setClickedCallback([=] {
+			if (novagram) {
+				Fenix::AppUpdate::Install();
+				return;
+			}
 			Core::checkReadyUpdate();
 			Core::Restart();
 		});

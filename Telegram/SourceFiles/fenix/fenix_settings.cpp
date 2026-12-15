@@ -589,6 +589,18 @@ auto Settings::callRecordingQualityValue() const
 		| rpl::then(_callRecordingQualityChanges.events());
 }
 
+bool Settings::autoUpdate() const {
+	return _autoUpdate;
+}
+
+void Settings::setAutoUpdate(bool value) {
+	if (_autoUpdate == value) {
+		return;
+	}
+	_autoUpdate = value;
+	save();
+}
+
 void Settings::load() {
 	auto file = QFile(FilePath());
 	if (!file.open(QIODevice::ReadOnly)) {
@@ -647,6 +659,7 @@ void Settings::load() {
 		: (quality == u"high"_q)
 		? CallRecordingQuality::High
 		: CallRecordingQuality::Saver;
+	_autoUpdate = root.value(u"auto_update"_q).toBool(true);
 }
 
 void Settings::save() {
@@ -685,6 +698,7 @@ void Settings::save() {
 		}
 		return u"saver"_q;
 	}());
+	root.insert(u"auto_update"_q, _autoUpdate);
 
 	const auto path = FilePath();
 	QDir().mkpath(QFileInfo(path).absolutePath());

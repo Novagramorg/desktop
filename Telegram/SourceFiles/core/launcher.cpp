@@ -19,6 +19,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "core/version.h"
 #include "base/concurrent_timer.h"
 
+#include "fenix/app_update.h"
+
 #include <QtCore/QLoggingCategory>
 #include <QtCore/QStandardPaths>
 #include <QtCore/QLibraryInfo>
@@ -434,6 +436,7 @@ int Launcher::exec() {
 		DEBUG_LOG(("Sandbox Info: executing Telegram because of restart."));
 		launchUpdater(UpdaterLaunch::JustRelaunch);
 	}
+	Fenix::AppUpdate::LaunchInstaller();
 
 	CrashReports::Finish();
 	ThirdParty::finish();

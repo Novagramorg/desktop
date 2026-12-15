@@ -1180,6 +1180,8 @@ PRIVATE
     fenix/auto_accept_join.h
     fenix/admin_folders.cpp
     fenix/admin_folders.h
+    fenix/app_update.cpp
+    fenix/app_update.h
     fenix/round_video.cpp
     fenix/round_video.h
     fenix/hidden_accounts.cpp

@@ -193,6 +193,9 @@ public:
 	[[nodiscard]] auto callRecordingQualityValue() const
 		-> rpl::producer<CallRecordingQuality>;
 
+	[[nodiscard]] bool autoUpdate() const;
+	void setAutoUpdate(bool value);
+
 private:
 	Settings();
 	~Settings() = default;
@@ -270,6 +273,9 @@ private:
 	rpl::event_stream<int> _callRecordingKeepDaysChanges;
 	CallRecordingQuality _callRecordingQuality = CallRecordingQuality::Saver;
 	rpl::event_stream<CallRecordingQuality> _callRecordingQualityChanges;
+
+	bool _autoUpdate = true;
+
 };
 
 [[nodiscard]] inline Settings &Get() {

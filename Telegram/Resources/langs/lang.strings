@@ -9828,6 +9828,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_fenix_avatar_profile_about" = "In the chat list, clicking a chat's avatar opens its profile instead of the chat. Unread stories still open first.";
 "lng_fenix_about_version" = "Version";
 "lng_fenix_about_version_copied" = "Version copied";
+"lng_fenix_update_novagram" = "Update Novagram";
 "lng_fenix_about_channels" = "Our channels";
 "lng_fenix_about_channel_uz" = "Uzbek channel";
 "lng_fenix_about_channel_ru" = "Russian channel";

@@ -58,6 +58,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "lang/lang_hardcoded.h"
 #include "lang/lang_instance.h"
 #include "fenix/admin_folders.h"
+#include "fenix/app_update.h"
 #include "fenix/call_recording.h"
 #include "fenix/fenix_lang.h"
 #include "fenix/hidden_accounts.h"
@@ -290,6 +291,7 @@ Application::~Application() {
 	// For example Domain::removeRedundantAccounts() is called from
 	// Domain::finish() and there is a violation on Ensures(started()).
 	closeAdditionalWindows();
+	Fenix::AppUpdate::Finish();
 
 	_private->proxyRotation = nullptr;
 	_domain->finish();
@@ -327,6 +329,7 @@ void Application::run() {
 	Fenix::SetupAdminFolders(); // Keeps the admin folders of active accounts.
 	Fenix::SetupHiddenAccounts();
 	Fenix::SetupCallRecording();
+	Fenix::AppUpdate::Start();
 
 	style::SetCustomFont(settings().customFontFamily());
 	style::internal::StartFonts();

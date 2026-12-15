@@ -6,21 +6,24 @@ This file is part of Novagram Desktop, a fork of Telegram Desktop by Vipads LLC.
 #include "boxes/about_box.h"
 #include "core/file_utilities.h"
 #include "data/data_chat_participant_status.h"
+#include "fenix/app_update.h"
 #include "fenix/fenix_deep_links.h"
 #include "lang/lang_keys.h"
+#include "settings/sections/settings_main.h"
 #include "settings/settings_builder.h"
 #include "settings/settings_common.h"
 #include "settings/settings_common_session.h"
-#include "settings/sections/settings_main.h"
+#include "ui/text/format_values.h"
+#include "ui/widgets/buttons.h"
+#include "ui/widgets/labels.h"
+#include "ui/wrap/vertical_layout.h"
 #include "ui/painter.h"
 #include "ui/rp_widget.h"
 #include "ui/ui_utility.h"
 #include "ui/vertical_list.h"
-#include "ui/widgets/buttons.h"
-#include "ui/widgets/labels.h"
-#include "ui/wrap/vertical_layout.h"
 #include "window/window_session_controller.h"
 #include "window/window_session_controller_link_info.h"
+
 #include "styles/style_fenix.h"
 #include "styles/style_layers.h"
 #include "styles/style_menu_icons.h"
@@ -168,6 +171,92 @@ void BuildHeader(SectionBuilder &builder) {
 	Ui::AddDivider(container);
 }
 
+[[nodiscard]] QString UpdateStatusText(
+		const Fenix::AppUpdate::Status &status) {
+	using State = Fenix::AppUpdate::State;
+	switch (status.state) {
+	case State::Checking:
+		return tr::lng_settings_update_checking(tr::now);
+	case State::Latest:
+		return tr::lng_settings_latest_installed(tr::now);
+	case State::Failed:
+		return tr::lng_settings_update_fail(tr::now);
+	case State::Download:
+		return tr::lng_settings_downloading_update(
+			tr::now,
+			lt_progress,
+			Ui::FormatDownloadText(status.ready, status.total));
+	case State::Ready:
+		return tr::lng_settings_update_ready(tr::now);
+	case State::None:
+		break;
+	}
+	return tr::lng_settings_current_version(
+		tr::now,
+		lt_version,
+		currentVersionText());
+}
+
+void BuildUpdate(SectionBuilder &builder) {
+	if (!Fenix::AppUpdate::Supported()) {
+		return;
+	}
+	const auto toggle = builder.addButton({
+		.id = ControlId(u"auto_update"_q),
+		.title = tr::lng_settings_update_automatically(),
+		.st = &st::settingsUpdateToggle,
+		.toggled = rpl::single(Fenix::AppUpdate::Automatic()),
+		.keywords = { u"update"_q, u"automatic"_q, u"version"_q },
+	});
+	const auto check = builder.addButton({
+		.id = ControlId(u"check_update"_q),
+		.title = tr::lng_settings_check_now(),
+		.st = &st::settingsButtonNoIcon,
+		.onClick = [] { Fenix::AppUpdate::Check(); },
+		.keywords = { u"check"_q, u"update"_q, u"version"_q },
+	});
+	if (!toggle || !check) {
+		return;
+	}
+
+	const auto label = Ui::CreateChild<Ui::FlatLabel>(
+		toggle,
+		Fenix::AppUpdate::Value() | rpl::map(UpdateStatusText),
+		st::settingsUpdateState);
+	label->setAttribute(Qt::WA_TransparentForMouseEvents);
+	rpl::combine(
+		toggle->widthValue(),
+		label->widthValue()
+	) | rpl::on_next([=] {
+		label->moveToLeft(
+			st::settingsUpdateStatePosition.x(),
+			st::settingsUpdateStatePosition.y());
+	}, label->lifetime());
+
+	toggle->toggledValue(
+	) | rpl::filter([](bool toggled) {
+		return (toggled != Fenix::AppUpdate::Automatic());
+	}) | rpl::on_next([](bool toggled) {
+		Fenix::AppUpdate::SetAutomatic(toggled);
+	}, toggle->lifetime());
+
+	const auto update = Ui::CreateChild<Ui::SettingsButton>(
+		check,
+		tr::lng_fenix_update_novagram(),
+		st::settingsUpdate);
+	update->setClickedCallback([] { Fenix::AppUpdate::Install(); });
+	check->widthValue() | rpl::on_next([=](int width) {
+		update->resizeToWidth(width);
+		update->moveToLeft(0, 0);
+	}, update->lifetime());
+	Fenix::AppUpdate::Value(
+	) | rpl::map([](const Fenix::AppUpdate::Status &status) {
+		return (status.state == Fenix::AppUpdate::State::Ready);
+	}) | rpl::on_next([=](bool ready) {
+		update->setVisible(ready);
+	}, update->lifetime());
+}
+
 void BuildVersion(SectionBuilder &builder) {
 	const auto controller = builder.controller();
 	const auto version = currentVersionText();
@@ -187,6 +276,7 @@ void BuildVersion(SectionBuilder &builder) {
 			controller->showToast(
 				tr::lng_fenix_about_version_copied(tr::now));
 		});
+	BuildUpdate(builder);
 	builder.addSkip();
 	builder.addDivider();
 }
