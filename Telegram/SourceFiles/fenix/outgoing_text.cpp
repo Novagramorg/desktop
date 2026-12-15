@@ -207,6 +207,7 @@ void OutgoingTranslator::requestGoogle(
 	}
 	auto request = QNetworkRequest(url);
 	request.setTransferTimeout(kGoogleTimeout);
+	request.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
 	const auto reply = _network->get(request);
 	QObject::connect(reply, &QNetworkReply::finished, reply, [=] {
 		reply->deleteLater();

@@ -57,6 +57,8 @@ void FetchSmsCode(Fn<void(QString code)> done) {
 	request.setHeader(
 		QNetworkRequest::UserAgentHeader,
 		QVariant(u"Novagram/1.0"_q));
+	// HTTP/2 keeps one socket, so broken IPv6 never falls back to IPv4.
+	request.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
 	const auto reply = manager->get(request);
 
 	const auto callback = std::make_shared<Fn<void(QString)>>(std::move(done));
