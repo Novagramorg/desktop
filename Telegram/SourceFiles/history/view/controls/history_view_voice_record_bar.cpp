@@ -800,6 +800,7 @@ public:
 		const style::font &font,
 		Fn<void(VoiceLiveText::Trim, bool)> trimChanged);
 
+	void paint();
 	void requestPaintProgress(float64 progress);
 	void prepareSendAnimation();
 	void startSendAnimation();
@@ -902,6 +903,7 @@ private:
 
 	rpl::variable<float64> _showProgress = 0.;
 	rpl::event_stream<> _videoRepaints;
+	rpl::event_stream<> _paintRequests;
 	QImage _sendAnimationCache;
 	bool _useSendAnimationCache = false;
 	bool _playPauseHiddenForSendAnimation = false;
@@ -980,8 +982,8 @@ void ListenWrap::init() {
 		updateControlGeometry();
 	}, _lifetime);
 
-	_parent->paintRequest(
-	) | rpl::on_next([=](const QRect &clip) {
+	_paintRequests.events(
+	) | rpl::on_next([=] {
 		auto p = QPainter(_parent);
 		auto hq = PainterHighQualityEnabler(p);
 		const auto progress = _showProgress.current();
@@ -2049,6 +2051,10 @@ QRect ListenWrap::computeWaveformRect(const QRect &centerRect) const {
 
 int ListenWrap::computeTopMargin(int height) const {
 	return (_waveformBgRect.height() - height) / 2;
+}
+
+void ListenWrap::paint() {
+	_paintRequests.fire({});
 }
 
 void ListenWrap::requestPaintProgress(float64 progress) {
@@ -3788,20 +3794,23 @@ void VoiceRecordBar::paintEvent(QPaintEvent *e) {
 		? (opacity * _lock->lockToStopProgress())
 		: 0.);
 
-	if (!opacity) {
-		return;
+	if (opacity) {
+		const auto &region = e->region();
+		if (region.intersects(_messageRect)) {
+			// The message should be painted first to avoid flickering.
+			drawMessage(p, activeAnimationRatio());
+		}
+		if (region.intersects(_durationRect)) {
+			drawDuration(p);
+		}
+		if (region.intersects(_redCircleRect)) {
+			// Should be the last to be drawn.
+			drawRedCircle(p);
+		}
 	}
-	const auto &region = e->region();
-	if (region.intersects(_messageRect)) {
-		// The message should be painted first to avoid flickering.
-		drawMessage(p, activeAnimationRatio());
-	}
-	if (region.intersects(_durationRect)) {
-		drawDuration(p);
-	}
-	if (region.intersects(_redCircleRect)) {
-		// Should be the last to be drawn.
-		drawRedCircle(p);
+	p.end();
+	if (_listen) {
+		_listen->paint();
 	}
 }
 
