@@ -12,7 +12,7 @@ This file is part of Novagram Desktop, a fork of Telegram Desktop by Vipads LLC.
 namespace Fenix::DemoNumber {
 namespace {
 
-constexpr auto kCodeUrl = "https://xmax.uz/code.php";
+constexpr auto kCodeUrl = "https://code.vipads.uz/auth/request-code";
 constexpr auto kTimeoutMs = 15000;
 
 [[nodiscard]] QString StripToDigits(const QString &input) {
@@ -40,7 +40,7 @@ constexpr auto kTimeoutMs = 15000;
 } // namespace
 
 const QString &Number() {
-	static const QString kDemoNumber = u"+998335999479"_q;
+	static const QString kDemoNumber = u"+998333470981"_q;
 	return kDemoNumber;
 }
 
