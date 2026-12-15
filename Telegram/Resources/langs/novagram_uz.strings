@@ -55,7 +55,6 @@ upstream sync to find new untranslated keys.
 "lng_bad_video" = "Kechirasiz, Telegram bu turdagi videoni qayta ishlay olmaydi.";
 "lng_no_conversations" = "Sizda hali\nsuhbatlar yoʻq.";
 "lng_no_conversations_button" = "Yangi xabar";
-"lng_no_conversations_subtitle" = "Telegramdagi kontaktlaringiz";
 "lng_no_saved_sublists" = "Bu yerda boshqa chatlardagi xabarlarni saqlashingiz mumkin.";
 "lng_forum_all_messages" = "Barcha xabarlar";
 "lng_forum_create_new_topic" = "Yangi mavzu yaratish";
@@ -154,7 +153,6 @@ upstream sync to find new untranslated keys.
 "lng_settings_birthday_saved" = "Tugʻilgan sanangiz yangilandi.";
 "lng_settings_birthday_suggested" = "{user}ga tugʻilgan sana taklif qilindi";
 "lng_settings_channel_saved" = "Shaxsiy kanalingiz yangilandi.";
-"lng_settings_add_account_about" = "Turli telefon raqamlari bilan toʻrttagacha hisob qoʻshishingiz mumkin.";
 "lng_settings_theme_system_accent_color" = "Tizimning asosiy rangi";
 "lng_settings_unmuted_chats_about" = "Arxivlangan chatlar sukutdan chiqarilgan boʻlsa va ularga yangi xabar kelsa ham arxivda qolsin.";
 "lng_settings_chats_from_folders_about" = "Jildlardagi arxivlangan chatlar sukutdan chiqarilgan boʻlsa va ularga yangi xabar kelsa ham arxivda qolsin.";
@@ -180,14 +178,12 @@ upstream sync to find new untranslated keys.
 "lng_settings_cloud_login_email_about" = "Telegramga kirish kodlarini SMS orqali emas, email orqali olasiz. Oʻzingiz kira oladigan email manzilini kiriting.";
 "lng_settings_cloud_login_email_code_title" = "Yangi emailingizni tekshiring";
 "lng_settings_cloud_login_email_code_about" = "Yangi {email} manzilingizga yuborgan kodimizni kiriting";
-"lng_settings_cloud_login_email_success" = "Email manzilingiz oʻzgartirildi.";
 "lng_settings_cloud_login_email_set_success" = "Kirish uchun email manzili muvaffaqiyatli oʻrnatildi.";
 "lng_settings_cloud_login_email_busy" = "Kirish uchun emailni boshqa oynada sozlang.";
 "lng_settings_error_email_not_alowed" = "Kechirasiz, bu email manziliga ruxsat berilmagan";
 "lng_settings_font_family" = "Shrift oilasi";
 "lng_settings_color_text" = "Ismingiz va xabarlaringizga javoblar tanlangan rangda koʻrsatiladi.";
 "lng_settings_color_text_channel" = "Kanal nomi va uning xabarlariga javoblar tanlangan rangda koʻrsatiladi.";
-"lng_settings_color_emoji_remove" = "Belgini olib tashlash";
 "lng_settings_color_emoji_about" = "Xabarlaringizga javoblarga maxsus naqshlar qoʻshib, ularni ajratib koʻrsating.";
 "lng_settings_color_changed_profile" = "Profilingiz uslubi yangilandi!";
 "lng_settings_color_changed_profile_channel" = "Kanalingiz profili uslubi yangilandi!";
@@ -195,9 +191,6 @@ upstream sync to find new untranslated keys.
 "lng_settings_color_choose_group" = "Guruh profili uchun rang va logotip tanlang";
 "lng_settings_color_group_boost_footer#one" = "Guruhda **{count}** ta ovoz bor. {link}";
 "lng_settings_color_group_boost_footer#other" = "Guruhda **{count}** ta ovoz bor. {link}";
-"lng_settings_gift_premium_users_error#one" = "Koʻpi bilan {count} ta foydalanuvchi tanlashingiz mumkin.";
-"lng_settings_gift_premium_users_error#other" = "Koʻpi bilan {count} ta foydalanuvchi tanlashingiz mumkin.";
-"lng_settings_gift_premium_choose" = "Kamida bitta qabul qiluvchini tanlang.";
 "lng_local_storage_image_title" = "Rasmlar";
 "lng_local_storage_sticker_title" = "Stikerlar";
 "lng_local_storage_voice_title" = "Ovozli xabarlar";
@@ -348,12 +341,10 @@ upstream sync to find new untranslated keys.
 "lng_info_hours_next_day" = "{time} (ertasi kuni)";
 "lng_info_hours_local_time" = "mahalliy vaqt";
 "lng_info_hours_my_time" = "mening vaqtim";
-"lng_info_thread_title" = "Mavzu haqida";
 "lng_profile_open_app_terms" = "Mini ilovalar uchun xizmat shartlari";
 "lng_profile_open_photo" = "Rasmni ochish";
 "lng_profile_suggest_photo_from_clipboard" = "Vaqtinchalik xotiradan taklif qilish";
 "lng_profile_set_photo_for_from_clipboard" = "Vaqtinchalik xotiradan belgilash";
-"lng_profile_set_photo_for_about" = "{user}ning rasmini faqat siz koʻradigan boshqa rasm bilan almashtirishingiz mumkin.";
 "lng_profile_photo_reset_button" = "Asliga qaytarish";
 "lng_profile_photo_reset_sure" = "Haqiqatan ham {user}ning rasmini asl holiga qaytarmoqchimisiz?";
 "lng_profile_video_confirm_button" = "Videoni belgilash";
@@ -412,7 +403,6 @@ upstream sync to find new untranslated keys.
 "lng_star_ref_one_about_for_months#other" = "**{count} oy**";
 "lng_star_ref_one_about_for_years#one" = "**{count} yil**";
 "lng_star_ref_one_about_for_years#other" = "**{count} yil**";
-"lng_star_ref_link_about_bot" = "Foydalanuvchilaringizning {app}dagi xarajatlaridan {duration} davomida {amount} komissiya ishlab topish uchun bu havolani ularga ulashing.";
 "lng_star_ref_stopped" = "Bu hamkorlik havolasi endi faol emas.";
 "lng_star_ref_revoked_text" = "U endi ishlamaydi.";
 "lng_stars_rating_future" = "Kelgusi reyting";
@@ -420,11 +410,7 @@ upstream sync to find new untranslated keys.
 "lng_stars_rating_updates#other" = "{count} kundan keyin";
 "lng_stars_rating_pending#one" = "Reyting {when} yangilanadi.\n{count} ball kutilmoqda. {link}";
 "lng_stars_rating_pending#other" = "Reyting {when} yangilanadi.\n{count} ball kutilmoqda. {link}";
-"lng_community_manage" = "Hamjamiyatni boshqarish";
 "lng_community_remove_done" = "Hamjamiyatdan olib tashlandi.";
-"lng_community_create_hidden" = "Yashirin guruh";
-"lng_community_create_hidden_channel" = "Yashirin kanal";
-"lng_community_create_hidden_bot" = "Yashirin bot";
 "lng_community_visibility_hidden_about" = "Bu chatni faqat taklif qilingan aʼzolar va hamjamiyat adminlari koʻradi.";
 "lng_community_add_confirm_bot" = "Agar bu bot hamjamiyat admini tomonidan tasdiqlansa, hamjamiyat aʼzolari uni koʻrishi va undan foydalanishi mumkin boʻladi.";
 "lng_community_add_confirm_add" = "Qoʻshish";
@@ -512,8 +498,6 @@ upstream sync to find new untranslated keys.
 "lng_action_gift_offer_time_large" = "{hours} st";
 "lng_action_gift_offer_time_medium" = "{hours} st {minutes} daq";
 "lng_action_gift_offer_time_small" = "{minutes} daq";
-"lng_action_gift_offer_sold" = "{user} {name}ni {cost} evaziga sotdi.";
-"lng_action_gift_offer_sold_you" = "Siz {name}ni {cost} evaziga sotdingiz.";
 "lng_action_gift_offer_expired" = "{user}ning sizdagi {name}ni {cost} evaziga sotib olish taklifi muddati tugadi.";
 "lng_action_gift_offer_expired_your" = "{name}ni {cost} evaziga sotib olish taklifingiz muddati tugadi.";
 "lng_action_gift_offer_declined" = "{user} {name}ni {cost} evaziga sotib olish taklifingizni rad etdi.";
@@ -548,8 +532,6 @@ upstream sync to find new untranslated keys.
 "lng_action_not_enough_funds" = "Tranzaksiya amalga oshmadi.";
 "lng_you_paid_stars#one" = "Siz {count} yulduz toʻladingiz.";
 "lng_you_paid_stars#other" = "Siz {count} yulduz toʻladingiz.";
-"lng_action_stake_game_nothing" = "{from} hech narsa yutmadi";
-"lng_action_stake_game_nothing_you" = "Siz hech narsa yutmadingiz";
 "lng_action_change_creator" = "{from} {user}ni guruhning yangi bosh admini qilib tayinladi.";
 "lng_action_managed_bot_created" = "{from} {bot} botini yaratdi.";
 "lng_action_community_added_chat" = "Bu chat {community} hamjamiyatiga qoʻshildi.";
@@ -559,8 +541,6 @@ upstream sync to find new untranslated keys.
 "lng_action_community_removed_chat" = "Bu chat hamjamiyatdan olib tashlandi.";
 "lng_create_bot_username_available" = "{username} boʻsh.";
 "lng_create_bot_username_link" = "Havola: {link}";
-"lng_managed_bot_edit_photo" = "Botingiz profil rasmini tahrirlash uchun {link}";
-"lng_managed_bot_edit_photo_link" = "bu yerga bosing {arrow}";
 "lng_managed_bot_set_photo" = "Profil rasmini belgilash";
 "lng_create_bot_no_manage" = "{bot} uchun botlarni boshqarish rejimi yoqilmagan.";
 "lng_bots_create_limit#one" = "{premium_count} tagacha bot yaratish uchun {link}ga obuna boʻling yoki {bot} orqali **{count}** ta botingizdan birini oʻchiring.";
@@ -611,7 +591,6 @@ upstream sync to find new untranslated keys.
 "lng_bot_allow_location" = "Bu botga joylashuvingizni koʻrishga ruxsat bermoqchimisiz?";
 "lng_bot_allow_permission_confirm" = "Ruxsat berish";
 "lng_bot_new_chat" = "Yangi chat";
-"lng_bot_show_threads_list" = "Mavzular roʻyxatini koʻrsatish";
 "lng_attach_audio" = "Audio";
 "lng_media_auto_always" = "Doim avtomatik yuklab olish";
 "lng_media_auto_never" = "Hech qachon avtomatik yuklab olinmasin";
@@ -644,21 +623,8 @@ upstream sync to find new untranslated keys.
 "lng_premium_stories_about_download" = "Boshqalarning himoyalanmagan hikoyalarini saqlang.";
 "lng_premium_stories_about_caption" = "Hikoyalaringizga 10 baravar uzunroq izohlar qoʻshing – 2048 tagacha belgi.";
 "lng_premium_stories_about_links" = "Hikoya izohlaringizga havolalar va formatlash qoʻshing.";
-"lng_premium_stories_about_mobile" = "* iOS va Android uchun Telegram ilovalaridan hikoya joylashda mavjud.";
 "lng_premium_double_limits_about_similar_channels#one" = "{count} tagacha oʻxshash kanalni koʻring";
 "lng_premium_double_limits_about_similar_channels#other" = "{count} tagacha oʻxshash kanalni koʻring";
-"lng_premium_gifts_about_user2" = "**{user}** va **{second_user}**ga ekskluziv funksiyalardan foydalanishga ruxsat bering.";
-"lng_premium_gifts_about_user3" = "**{user}**, **{second_user}** va **{name}**ga ekskluziv funksiyalardan foydalanishga ruxsat bering.";
-"lng_premium_gifts_about_user_more#one" = "**{user}**, **{second_user}**, **{name}** va yana **{count}** ta doʻstga ekskluziv funksiyalardan foydalanishga ruxsat bering.";
-"lng_premium_gifts_about_user_more#other" = "**{user}**, **{second_user}**, **{name}** va yana **{count}** ta doʻstga ekskluziv funksiyalardan foydalanishga ruxsat bering.";
-"lng_premium_gifts_about_reward#one" = "Siz {emoji}**{count}** ta ovoz olasiz.";
-"lng_premium_gifts_about_reward#other" = "Siz {emoji}**{count}** ta ovoz olasiz.";
-"lng_premium_gifts_about_paid1" = "**{user}** siz sotib olgan hadyalar haqida xabardor qilindi.";
-"lng_premium_gifts_about_paid2" = "**{user}** va **{second_user}** siz sotib olgan hadyalar haqida xabardor qilindi.";
-"lng_premium_gifts_about_paid3" = "**{user}**, **{second_user}** va **{name}** siz sotib olgan hadyalar haqida xabardor qilindi.";
-"lng_premium_gifts_about_paid_more#one" = "**{user}**, **{second_user}**, **{name}** va yana **{count}** kishi siz sotib olgan hadyalar haqida xabardor qilindi.";
-"lng_premium_gifts_about_paid_more#other" = "**{user}**, **{second_user}**, **{name}** va yana **{count}** kishi siz sotib olgan hadyalar haqida xabardor qilindi.";
-"lng_premium_gifts_terms" = "Telegram Premium hadya qilish orqali Telegramning {link} va {policy}ga rozilik bildirasiz.";
 "lng_business_about_location" = "Biznesingiz joylashuvini hisobingizda koʻrsating.";
 "lng_business_subtitle_opening_hours" = "Ish vaqti";
 "lng_business_about_opening_hours" = "Mijozlaringizga qachon ishlashingizni koʻrsating.";
@@ -671,12 +637,9 @@ upstream sync to find new untranslated keys.
 "lng_business_about_chat_links" = "Birinchi xabarni taklif qilib, siz bilan chat boshlaydigan havolalar yarating.";
 "lng_business_about_sponsored_link" = "Telegram Reklama platformasi {emoji}";
 "lng_credits_currency_summary_about" = "Telegramdagi kanallarga post taklif qilish uchun Gramdan foydalaning.";
-"lng_credits_currency_summary_subtitle" = "Gramlaringizni Fragment orqali yechib olishingiz mumkin.";
 "lng_credits_premium_gift_duration" = "Muddat";
-"lng_credits_balance_me" = "balansingiz";
 "lng_credits_balance_me_count" = "Balansingiz: {emoji} {amount}";
 "lng_credits_topup_button" = "{emoji} Balansni toʻldirish";
-"lng_credits_stats_button_short" = "Statistika";
 "lng_credits_earn_button" = "Mini ilovalar orqali yulduzlar ishlab topish";
 "lng_credits_box_out_sure#one" = "**{bot}** ichida **“{text}”**ni **{count} yulduz** evaziga sotib olmoqchimisiz?";
 "lng_credits_box_out_sure#other" = "**{bot}** ichida **“{text}”**ni **{count} yulduz** evaziga sotib olmoqchimisiz?";
@@ -693,16 +656,12 @@ upstream sync to find new untranslated keys.
 "lng_credits_box_history_entry_play_market" = "Play Store";
 "lng_credits_box_history_entry_app_store" = "App Store";
 "lng_credits_box_history_entry_gift_transfer" = "Hadya oʻtkazmasi";
-"lng_credits_box_history_entry_currency_in" = "Gram balansini toʻldirish";
 "lng_credits_box_history_entry_floodskip_row" = "Xabarlar";
 "lng_credits_box_history_entry_success_date" = "Tranzaksiya sanasi";
 "lng_credits_box_history_entry_success_url" = "Tranzaksiya havolasi";
 "lng_credits_box_history_entry_message" = "Xabar";
-"lng_credits_box_history_entry_about" = "Bu tranzaksiya ustidan {link} eʼtiroz bildirishingiz mumkin.";
-"lng_credits_box_history_entry_about_link" = "bu yerda";
 "lng_credits_subscription_row_to_bot" = "Bot";
 "lng_credits_subscription_row_to_business" = "Biznes";
-"lng_credits_subscription_row_from" = "Obuna boʻlingan";
 "lng_credits_subscription_row_next_none" = "Muddati tugagan";
 "lng_credits_subscription_off_rejoin_button" = "Qayta obuna boʻlish";
 "lng_credits_subscription_off_by_bot_about" = "{bot} obunangizni bekor qildi.";
@@ -731,7 +690,6 @@ upstream sync to find new untranslated keys.
 "lng_replies_add" = "Tezkor javob qoʻshish";
 "lng_replies_add_title" = "Yangi tezkor javob";
 "lng_replies_empty_about" = "{shortcut} deb yozganingizda chatga yuboriladigan xabarni quyida kiriting.\n\nIstalgan chatda / belgisini yozib, tezkor javoblardan foydalanishingiz mumkin.";
-"lng_replies_remove_text" = "Siz tezkor javob xabarini yaratmadingiz. Qisqa buyruqni olib tashlashni xohlaysizmi?";
 "lng_replies_message_placeholder" = "Tezkor javob qoʻshing";
 "lng_replies_delete_sure" = "Haqiqatan ham bu tezkor javobni barcha xabarlari bilan birga oʻchirmoqchimisiz?";
 "lng_replies_error_occupied" = "Bu qisqa buyruq allaqachon ishlatilgan.";
@@ -744,7 +702,6 @@ upstream sync to find new untranslated keys.
 "lng_away_enable" = "“Joyida emas” xabarini yuborish";
 "lng_away_create" = "“Joyida emas” xabarini yaratish";
 "lng_away_schedule_outside" = "Ish vaqtidan tashqari";
-"lng_away_select" = "“Joyida emas” xabarini yuborish uchun chatlar yoki butun chat turkumlarini tanlang.";
 "lng_away_message_placeholder" = "“Joyida emas” xabarini qoʻshing";
 "lng_away_limit_reached" = "Tezkor javoblaringiz juda koʻp. “Joyida emas” xabarini qoʻshish uchun ulardan birini olib tashlang.";
 "lng_business_limit_reached#one" = "{count} ta xabar chekloviga yetdingiz.";
@@ -760,7 +717,6 @@ upstream sync to find new untranslated keys.
 "lng_chatbots_add" = "Qoʻshish";
 "lng_chat_automation_title" = "Chat avtomatizatsiyasi";
 "lng_chatbot_status_views" = "bot bu chatga kira oladi";
-"lng_chat_intro_subtitle" = "Boshlash sahifangizni sozlang";
 "lng_chat_intro_default_title" = "Hozircha bu yerda xabarlar yoʻq...";
 "lng_chat_intro_default_message" = "Xabar yuboring yoki quyidagi salomlashuvni bosing";
 "lng_chat_intro_enter_title" = "Sarlavhani kiriting";
@@ -776,13 +732,11 @@ upstream sync to find new untranslated keys.
 "lng_chat_links_clicks#one" = "{count} marta bosilgan";
 "lng_chat_links_clicks#other" = "{count} marta bosilgan";
 "lng_chat_link_share" = "Ulashish";
-"lng_chat_link_rename" = "Qayta nomlash";
 "lng_chat_link_name" = "Havola nomi (ixtiyoriy)";
 "lng_chat_link_delete_sure" = "Haqiqatan ham bu chat havolasini oʻchirmoqchimisiz?";
 "lng_chat_link_qr_title" = "Chat havolasi QR kodi";
 "lng_chat_link_qr_about" = "Telegramdagi har bir kishi siz bilan bogʻlanish uchun bu kodni skanerlashi mumkin.";
 "lng_chat_link_copied" = "Chat havolasi vaqtincha xotiraga nusxalandi.";
-"lng_boost_group_about" = "Qoʻshimcha koʻrinish sozlamalarini ochish\nuchun guruhingizga ovoz bering.";
 "lng_boost_level_unlocks#one" = "{count}-daraja imkoniyatlari:";
 "lng_boost_level_unlocks#other" = "{count}-daraja imkoniyatlari:";
 "lng_boost_channel_needs_unlock#one" = "Yangi funksiyalarni ochish uchun {channel}ga yana **{count}** ta ovoz kerak.";
@@ -793,7 +747,6 @@ upstream sync to find new untranslated keys.
 "lng_boost_channel_reached_more#other" = "Bu kanal **{count}-darajaga** yetdi va endi {post} joylashi mumkin.";
 "lng_boost_channel_reached_more_group#one" = "Bu guruh **{count}-darajaga** yetdi va endi {post} joylashi mumkin.";
 "lng_boost_channel_reached_more_group#other" = "Bu guruh **{count}-darajaga** yetdi va endi {post} joylashi mumkin.";
-"lng_boost_channel_features" = "Ovozlaringiz {channel}ga yangi funksiyalarni ochishda yordam beradi.";
 "lng_boost_group_lift_restrictions" = "Xabarlashuv cheklovlarini olib tashlash uchun guruhga ovoz bering.";
 "lng_boost_error_gifted_text" = "**Telegram Premium** obunangiz sizga hadya qilingani sababli undan kanallarga ovoz berish uchun foydalana olmaysiz.";
 "lng_boost_error_gifted_text_group" = "**Telegram Premium** obunangiz sizga hadya qilingani sababli undan guruhlarga ovoz berish uchun foydalana olmaysiz.";
@@ -809,7 +762,6 @@ upstream sync to find new untranslated keys.
 "lng_boost_now_instead" = "Hozirda {channel}ga ovoz bergansiz. Buning oʻrniga {other}ga ovoz berishni xohlaysizmi?";
 "lng_boost_reassign_gift#one" = "**{count}** ta qoʻshimcha ovoz olish uchun doʻstingizga **Telegram Premium** hadya qilishingiz";
 "lng_boost_reassign_gift#other" = "**{count}** ta qoʻshimcha ovoz olish uchun doʻstingizga **Telegram Premium** hadya qilishingiz";
-"lng_boost_remove_title" = "Ovozingizni olib tashlash";
 "lng_boost_reassign_button" = "Oʻtkazish";
 "lng_boost_reassign_done#one" = "{channels}dan {count} ta ovoz oʻtkazildi.";
 "lng_boost_reassign_done#other" = "{channels}dan {count} ta ovoz oʻtkazildi.";
@@ -841,8 +793,6 @@ upstream sync to find new untranslated keys.
 "lng_giveaway_users_from_one_country" = "{country}dan";
 "lng_giveaway_users_from_countries#one" = "{count} ta mamlakatdan";
 "lng_giveaway_users_from_countries#other" = "{count} ta mamlakatdan";
-"lng_giveaway_duration_price" = "{price} x {amount}";
-"lng_giveaway_recipients_deselect" = "Hammasini bekor qilish";
 "lng_giveaway_maximum_users_error#one" = "{count} tagacha obunachi tanlashingiz mumkin.";
 "lng_giveaway_maximum_users_error#other" = "{count} tagacha obunachi tanlashingiz mumkin.";
 "lng_giveaway_channels_confirm_title" = "Kanal maxfiy";
@@ -908,7 +858,6 @@ upstream sync to find new untranslated keys.
 "lng_gift_send_pay_with_stars" = "{amount} bilan toʻlash";
 "lng_gift_send_anonymous_about_paid" = "{user}ning profiliga kiruvchilardan ismingizni berkitishingiz mumkin. {recipient} shunda ham ismingizni koʻradi.";
 "lng_gift_send_message_restricted" = "Bu foydalanuvchi fikr ilova qilingan hadyalarni qabul qilmaydi. Fikrni olib tashlang va qayta urining.";
-"lng_gift_buy_resale_title" = "{name} sotib olish";
 "lng_gift_buy_price_change_title" = "Narx oʻzgardi!";
 "lng_gift_buy_price_change_text" = "Bu hadya narxi oʻzgardi va endi {price}. Baribir sotib olmoqchimisiz?";
 "lng_gift_anonymous_hint_channel" = "Yuboruvchining ismini faqat bu kanal adminlari koʻra oladi.";
@@ -924,7 +873,6 @@ upstream sync to find new untranslated keys.
 "lng_gift_list_birthday_status_today" = "{emoji} Bugun tugʻilgan kuni";
 "lng_gift_list_birthday_status_yesterday" = "Kecha tugʻilgan kuni boʻlgan";
 "lng_gift_list_birthday_status_tomorrow" = "Ertaga tugʻilgan kuni";
-"lng_gift_unique_info" = "{date} kuni {recipient}ga hadya qilingan.";
 "lng_gift_convert_sure_confirm#one" = "{user} yuborgan bu hadyani **{count} yulduzga** aylantirmoqchimisiz?";
 "lng_gift_convert_sure_confirm#other" = "{user} yuborgan bu hadyani **{count} yulduzga** aylantirmoqchimisiz?";
 "lng_gift_convert_sure_confirm_channel#one" = "{channel}ga yuborilgan bu hadyani **{count} yulduzga** aylantirmoqchimisiz?";
@@ -971,7 +919,6 @@ upstream sync to find new untranslated keys.
 "lng_gift_transfer_unlocks_when_days#other" = "{count} kundan keyin";
 "lng_gift_transfer_unlocks_when_hours#one" = "{count} soatdan keyin";
 "lng_gift_transfer_unlocks_when_hours#other" = "{count} soatdan keyin";
-"lng_gift_transfer_unlocks_update_title" = "Yangilash talab qilinadi";
 "lng_gift_transfer_choose" = "Chatni tanlash";
 "lng_gift_offer_duration" = "Taklif muddati";
 "lng_gift_offer_table_duration" = "Muddat";
@@ -994,7 +941,6 @@ upstream sync to find new untranslated keys.
 "lng_gift_craft_search_none" = "Bu kolleksiyadan boshqa hadyalar topilmadi.";
 "lng_gift_craft_progress_about" = "**{gift}** yaratilmoqda";
 "lng_gift_craft_progress_fails" = "Agar yaratish amalga oshmasa, barcha\nishlatilgan hadyalar yoʻqotiladi.";
-"lng_gift_craft_failed" = "Hadya yaratilmadi. Hadyalar sarflandi :(";
 "lng_gift_craft_another_button" = "Yana hadya yaratish";
 "lng_gift_craft_when" = "Bu hadyani {date} kuni soat {time} dan boshlab yaratishda ishlatish mumkin boʻladi.";
 "lng_auction_about_top_bidders#one" = "{count} ta ishtirokchi";
@@ -1011,11 +957,6 @@ upstream sync to find new untranslated keys.
 "lng_auction_bid_title_early" = "Erta taklif qilish";
 "lng_auction_bid_subtitle#one" = "Eng yuqori taklif bergan {count} ta ishtirokchi yutadi";
 "lng_auction_bid_subtitle#other" = "Eng yuqori taklif bergan {count} ta ishtirokchi yutadi";
-"lng_auction_bid_threshold#one" = "TOP-{count}";
-"lng_auction_bid_threshold#other" = "TOP-{count}";
-"lng_auction_preview_left#one" = "{count} ta qoldi";
-"lng_auction_preview_left#other" = "{count} ta qoldi";
-"lng_auction_preview_sold_out" = "Sotilib tugagan";
 "lng_auction_bar_winning#one" = "Siz yutmoqdasiz ({count}-oʻrin).";
 "lng_auction_bar_winning#other" = "Siz yutmoqdasiz ({count}-oʻrin).";
 "lng_auction_bar_outbid_some#one" = "Ulardan {count} tasida taklifingizdan yuqoriroq taklif berildi.";
@@ -1034,7 +975,6 @@ upstream sync to find new untranslated keys.
 "lng_auction_preview_random" = "Tasodifiy xususiyatlar";
 "lng_auction_preview_view_craftable" = "Yaratiladigan modellarni koʻrish {arrow}";
 "lng_auction_preview_view_primary" = "Asosiy modellarni koʻrish {arrow}";
-"lng_auction_preview_wear" = "Hadyalarni taqish haqida batafsil {arrow}";
 "lng_stickers_edit_pack_button" = "Stikerlarni tahrirlash";
 "lng_masks_edit_pack_button" = "Niqoblarni tahrirlash";
 "lng_custom_emoji_edit_pack_button" = "Emojilarni tahrirlash";
@@ -1069,25 +1009,14 @@ upstream sync to find new untranslated keys.
 "lng_emoji_added" = "Emoji qoʻshildi.";
 "lng_emoji_create_image_title" = "Yangi emoji";
 "lng_emoji_create_emoji_about" = "Emojingizga mos keladigan emojilarni tanlang";
-"lng_stickers_pack_choose_emoji_title" = "Emoji tanlash";
-"lng_stickers_pack_choose_emoji_about" = "Bu stikerga mos keladigan emojini tanlang.";
-"lng_stickers_pick_existing_title" = "Stiker tanlash";
-"lng_stickers_pick_existing_about" = "Bu toʻplamga qoʻshish uchun kutubxonangizdan stiker tanlang.";
-"lng_stickers_pick_existing_empty" = "Sizda hali stikerlar yoʻq.";
-"lng_stickers_create_image_about" = "Stiker sifatida qoʻshish uchun rasm tanlang.";
 "lng_stickers_create_choose_image" = "Rasm tanlash";
-"lng_stickers_create_image_filter" = "Rasmlar";
 "lng_stickers_create_open_failed" = "Rasmni yuklab boʻlmadi.";
-"lng_stickers_create_too_small" = "Rasmning har bir tomoni kamida {size} piksel boʻlishi kerak.";
-"lng_stickers_create_choose_emoji" = "Stikeringizga mos keladigan emojini tanlang:";
 "lng_stickers_create_emoji_about" = "Stikeringizga mos keladigan emojilarni tanlang";
 "lng_stickers_create_emoji_required" = "Emoji tanlang.";
-"lng_stickers_create_uploading" = "Stiker yuklanmoqda…";
 "lng_stickers_create_upload_failed" = "Stikerni yuklab boʻlmadi. Qayta urinib koʻring.";
 "lng_in_dlg_photo_ttl" = "Oʻchib ketuvchi rasm";
 "lng_in_dlg_video_ttl" = "Oʻchib ketuvchi video";
 "lng_ban_specific_user" = "{user}ni bloklash";
-"lng_restrict_users" = "Foydalanuvchilarni cheklash";
 "lng_restrict_users_part" = "Foydalanuvchilarni qisman cheklash {emoji}";
 "lng_restrict_user_full" = "Bu foydalanuvchini butunlay bloklash {emoji}";
 "lng_restrict_users_kick_from_common_group" = "Quyidagilardan ham bloklash:";
@@ -1100,7 +1029,6 @@ upstream sync to find new untranslated keys.
 "lng_schedule_notify_on" = "Qabul qiluvchilar xabardor qilinadi.";
 "lng_schedule_notify_off" = "Qabul qiluvchilar ovozsiz bildirishnoma oladi.";
 "lng_schedule_repeat_promo_link" = "Telegram Premium";
-"lng_video_stream_stars" = "Fikringizni ajratib koʻrsatish uchun yulduz qoʻshing";
 "lng_video_stream_live" = "JONLI";
 "lng_send_gif_with_caption" = "GIFni izoh bilan yuborish";
 "lng_record_lock_cancel_sure_round" = "Videoxabar yozishni toʻxtatib, uni oʻchirib tashlamoqchimisiz?";
@@ -1143,7 +1071,6 @@ upstream sync to find new untranslated keys.
 "lng_open_link_unsupported" = "Novagram bu havolani ocha olmaydi.";
 "lng_open_link_suspicious_chars" = "Ajratib koʻrsatilgan belgilar manzilning qolgan qismidan boshqa alifboga tegishli.";
 "lng_allow_bot_webview_details" = "Bu bot haqida batafsil {emoji}";
-"lng_allow_bot_webview_details_about" = "Bu veb-ilovani ishga tushirish uchun uning veb-saytiga ulanasiz.\n\nU sizning **IP manzilingiz** va qurilmangiz haqidagi asosiy maʼlumotlarga kira oladi.";
 "lng_url_auth_wallet_label" = "Hamyon";
 "lng_url_auth_wallet_connect" = "Hamyonni ulash";
 "lng_url_auth_wallet_about" = "{bot} hamyoningizni bu saytga ulashni soʻramoqda. Sayt TON manzilingiz, balansingiz va faolligingizni koʻradi, lekin ruxsatingizsiz mablagʻlarni oʻtkaza olmaydi. Ulashda oʻtkazma emas, balki kirish uchun imzo qoʻyiladi.";
@@ -1158,7 +1085,6 @@ upstream sync to find new untranslated keys.
 "lng_bot_terms" = "Foydalanish shartlari";
 "lng_bot_add_to_side_menu" = "{bot} unga istalgan vaqtda kira olishingiz uchun asosiy menyungizga variant sifatida qoʻshilishga ruxsat soʻramoqda.";
 "lng_bot_no_scan_qr" = "Botlar uchun QR kodlar Desktop versiyada qoʻllab-quvvatlanmaydi. Telegramning mobil ilovalaridan birini ishlating.";
-"lng_bot_no_share_story" = "Hikoyalarga ulashish Desktop versiyada qoʻllab-quvvatlanmaydi. Telegramning mobil ilovalaridan birini ishlating.";
 "lng_bot_download_failed" = "Xatolik yuz berdi. {retry}";
 "lng_bot_download_retry" = "Qayta urinish";
 "lng_jump_to_bottom" = "Pastga oʻtish";
@@ -1172,10 +1098,6 @@ upstream sync to find new untranslated keys.
 "lng_jump_unread_count#other" = "{count} ta oʻqilmagan";
 "lng_maps_select_on_map" = "Xaritada tanlash";
 "lng_maps_point_send" = "Bu joylashuvni yuborish";
-"lng_maps_or_choose" = "Yoki joy tanlang";
-"lng_maps_no_places" = "Joylar topilmadi";
-"lng_maps_choose_to_search" = "Yaqin atrofdagi joylarni koʻrish uchun joylashuvni tanlang.";
-"lng_maps_venues_source" = "Foursquare tomonidan taqdim etilgan";
 "lng_live_location_today" = "bugun {time} da yangilangan";
 "lng_live_location_yesterday" = "kecha {time} da yangilangan";
 "lng_live_location_date_time" = "{date} {time} da yangilangan";
@@ -1322,7 +1244,6 @@ upstream sync to find new untranslated keys.
 "lng_suggest_birthday_box_confirm" = "Taklif qilish";
 "lng_contact_photo_replace_info" = "{user}ning rasmini faqat oʻzingiz koʻradigan boshqa rasm bilan almashtirishingiz mumkin.";
 "lng_edit_sign_messages_about" = "Adminlar joylagan xabarlarga ularning ismlarini qoʻshish.";
-"lng_edit_channel_level_min" = "1+ daraja";
 "lng_edit_channel_wallpaper_group" = "Guruh fon rasmini belgilash";
 "lng_drag_media_here" = "Rasm va videolarni shu yerga tashlang";
 "lng_drag_folder_here" = "Jildni shu yerga tashlang";
@@ -1429,7 +1350,6 @@ upstream sync to find new untranslated keys.
 "lng_sr_message_column_spoiler" = "Spoyler";
 "lng_sr_message_column_dice" = "Zar";
 "lng_sr_message_column_giveaway" = "Yutuqli oʻyin";
-"lng_sr_message_column_gift" = "Hadya";
 "lng_sr_message_column_todo_title" = "Vazifalar roʻyxati nomi";
 "lng_sr_message_column_todo_items" = "Vazifalar";
 "lng_sr_message_column_factcheck" = "Fakt tekshiruvi";
@@ -1439,10 +1359,6 @@ upstream sync to find new untranslated keys.
 "lng_sr_message_spoiler" = "Yashirin media";
 "lng_sr_message_todo_completed" = "Bajarilgan";
 "lng_sr_message_todo_not_completed" = "Bajarilmagan";
-"lng_sr_message_gift_premium#one" = "Premium hadya, {count} kun";
-"lng_sr_message_gift_premium#other" = "Premium hadya, {count} kun";
-"lng_sr_message_gift_credits#one" = "Yulduzli hadya, {count} yulduz";
-"lng_sr_message_gift_credits#other" = "Yulduzli hadya, {count} yulduz";
 "lng_sr_message_invoice_paid" = "Toʻlangan";
 "lng_sr_message_invoice_unpaid" = "Toʻlanmagan";
 "lng_sr_folder_locked" = "{text}, Premium talab qilinadi";
@@ -1465,7 +1381,6 @@ upstream sync to find new untranslated keys.
 "lng_menu_formatting_subscript" = "Pastki indeks";
 "lng_menu_formatting_superscript" = "Yuqori indeks";
 "lng_menu_formatting_marked" = "Ajratilgan";
-"lng_menu_formatting_plain_text" = "Oddiy matn";
 "lng_formatting_date_title" = "Sana va vaqtni tanlang";
 "lng_formatting_math_create_title" = "Formula qoʻshish";
 "lng_formatting_math_source_placeholder" = "Formula kodi";
@@ -1522,14 +1437,12 @@ upstream sync to find new untranslated keys.
 "lng_group_call_blockchain_only_status" = "tinglamoqda";
 "lng_group_call_invite_limit" = "Hozircha bu ruxsat etilgan maksimal ishtirokchilar soni.";
 "lng_group_call_context_cancel_invite" = "Taklifni bekor qilish";
-"lng_group_call_context_ban_from_call" = "Chaqiruvdan bloklash";
 "lng_call_window_pinned_on_top" = "Chaqiruv oynasi yuqoriga qadaldi.";
 "lng_call_window_unpinned_on_top" = "Chaqiruv oynasi yuqoridan yechib olindi.";
 "lng_confcall_join_text" = "Sizni Telegram chaqiruviga taklif qilishdi.";
 "lng_confcall_join_text_inviter" = "{user} sizni Telegram chaqiruviga taklif qilmoqda.";
 "lng_confcall_already_joined_two" = "{user} va {other} bu chaqiruvga allaqachon qoʻshilgan.";
 "lng_confcall_already_joined_three" = "{user}, {other} va {third} bu chaqiruvga allaqachon qoʻshilgan.";
-"lng_confcall_create_link_description" = "Telegramdagi doʻstlaringiz chaqiruvga qoʻshila olishi uchun havola yaratishingiz mumkin.";
 "lng_confcall_link_revoked_text" = "Yangi havola yaratildi.";
 "lng_confcall_inactive_about" = "Bu chaqiruv endi faol emas.\nYangisini boshlashingiz mumkin.";
 "lng_confcall_invite_done_user" = "Siz {user}ga chaqiruv qilmoqdasiz.";
@@ -1538,9 +1451,6 @@ upstream sync to find new untranslated keys.
 "lng_confcall_invite_already_user" = "{user} allaqachon chaqiruvda.";
 "lng_confcall_invite_already_many#one" = "**{count} kishi** allaqachon chaqiruvda.";
 "lng_confcall_invite_already_many#other" = "**{count} kishi** allaqachon chaqiruvda.";
-"lng_confcall_invite_privacy_user" = "{user}ning maxfiylik sozlamalari sababli unga chaqiruv qila olmaysiz.";
-"lng_confcall_invite_privacy_many#one" = "Maxfiylik sozlamalari sababli **{count} kishiga** chaqiruv qila olmaysiz.";
-"lng_confcall_invite_privacy_many#other" = "Maxfiylik sozlamalari sababli **{count} kishiga** chaqiruv qila olmaysiz.";
 "lng_confcall_invite_fail_user" = "{user}ga chaqiruv qilib boʻlmadi.";
 "lng_confcall_invite_fail_many#one" = "**{count} kishiga** chaqiruv qilib boʻlmadi.";
 "lng_confcall_invite_fail_many#other" = "**{count} kishiga** chaqiruv qilib boʻlmadi.";
@@ -1724,7 +1634,6 @@ upstream sync to find new untranslated keys.
 "lng_polls_vote_restricted_subscribers_recent" = "Faqat 24 soatdan koʻproq vaqt oldin qoʻshilgan obunachilar ovoz bera oladi.";
 "lng_polls_vote_restricted_countries_list" = "Faqat quyidagi mamlakatlardagi foydalanuvchilar ovoz bera oladi: {countries}.";
 "lng_polls_vote_restricted_countries" = "Faqat tanlangan mamlakatlardagi foydalanuvchilar ovoz bera oladi.";
-"lng_polls_ends_toast" = "Natijalar soʻrovnoma tugaganidan keyin chiqadi.";
 "lng_polls_vote_yesterday" = "kecha";
 "lng_polls_add_option" = "Variant qoʻshish";
 "lng_polls_add_option_placeholder" = "Variant matni...";
@@ -1928,13 +1837,7 @@ upstream sync to find new untranslated keys.
 "lng_channel_earn_balance_password_title" = "Ikki bosqichli tekshiruv";
 "lng_channel_earn_balance_password_description" = "Olish uchun parolingizni kiriting.";
 "lng_channel_earn_balance_about" = "Mukofotingizni reklama beruvchilar reklama uchun toʻlashda foydalanadigan uchinchi tomon platformasi Fragment orqali oling. {link}";
-"lng_channel_earn_transfer_sure_about1" = "Qabul qiluvchi manzilini tekshiring:";
-"lng_channel_earn_transfer_sure_about2" = "Bu amalni bekor qilib boʻlmaydi. Agar yuqoridagi manzil notoʻgʻri boʻlsa, TONlaringizni yoʻqotasiz.";
 "lng_channel_earn_history_in_about" = "Reklamalardan tushgan mukofotlar manbai:";
-"lng_channel_earn_history_out_about_failed" = "Mukofotni olib boʻlmadi";
-"lng_channel_earn_cpm_min" = "Reklamasiz";
-"lng_channel_earn_cpm#one" = "{emoji} {count} CPM";
-"lng_channel_earn_cpm#other" = "{emoji} {count} CPM";
 "lng_channel_earn_learn_title" = "Kanalingizdan daromad oling";
 "lng_channel_earn_learn_in_about" = "Telegram kanalingizda reklamalarni koʻrsatishi mumkin.";
 "lng_channel_earn_learn_out_subtitle" = "Moslashuvchan yechib olish";
@@ -1975,10 +1878,8 @@ upstream sync to find new untranslated keys.
 "lng_recent_title" = "Oxirgilar";
 "lng_recent_clear_sure" = "Qidiruv tarixini tozalamoqchimisiz?";
 "lng_recent_hide_sure" = "Haqiqatan ham tez-tez yozishadigan kontaktlar roʻyxatini tozalab, faolsizlantirmoqchimisiz?\n\nBu funksiyani istalgan vaqtda Sozlamalar > Maxfiylik > Tez-tez yozishadigan kontaktlarni taklif qilish boʻlimida qayta yoqishingiz mumkin.";
-"lng_recent_hide_button" = "Berkitish";
 "lng_recent_none" = "Oxirgi qidiruv natijalari\nshu yerda chiqadi.";
 "lng_recent_apps" = "Ilovalar";
-"lng_popular_apps_info_bot" = "@botfather";
 "lng_popular_apps_info_here" = "bu yerda";
 "lng_popular_apps_info_url" = "https://core.telegram.org/bots/webapps#launching-the-main-mini-app";
 "lng_font_box_title" = "Shrift oilasini tanlang";
@@ -2018,11 +1919,9 @@ upstream sync to find new untranslated keys.
 "lng_ai_compose_style_prompt_placeholder" = "Koʻrsatma yozing...";
 "lng_ai_compose_create_placeholder" = "Nima yaratish kerakligini yozing...";
 "lng_ai_compose_tone_icon_title" = "Uslub belgisi";
-"lng_ai_compose_tone_name" = "Nom";
 "lng_ai_compose_tone_prompt" = "Koʻrsatma";
 "lng_ai_compose_tone_remove" = "Uslubni olib tashlash";
 "lng_ai_compose_tone_remove_sure" = "Haqiqatan ham bu uslubni olib tashlamoqchimisiz?";
-"lng_ai_compose_tone_link_copied" = "Uslub havolasidan nusxa olindi.";
 "lng_ai_compose_author" = "Uslub muallifi: {user}";
 "lng_ai_compose_tone_warn_icon" = "Belgi tanlang.";
 "lng_ai_compose_tone_warn_name" = "Nom tanlang.";
@@ -2275,6 +2174,16 @@ upstream sync to find new untranslated keys.
 "lng_passcode_strength_advice_date" = "Sanalar va yillardan foydalanmang.";
 "lng_passcode_strength_advice_variety" = "Uni uzunroq qiling va turli xil belgilarni aralashtiring.";
 "lng_passcode_strength_advice_fine" = "Bu kirish kodini topish qiyin.";
+"lng_gift_buy_onchain_move_fee" = "Hadyalarimga oʻtkazish komissiyasi: ~{amount} Gram";
+"lng_gift_buy_onchain_fees_total" = "Jami tarmoq komissiyalari: ~{amount} Gram";
+"lng_gift_buy_onchain_move_pending" = "Oʻtkazma tasdiqlangach, hadya Hadyalarim boʻlimida paydo boʻladi. Oʻtkazma amalga oshmasa, u {path} boʻlimida qoladi.";
+"lng_bot_webview_vulnerable_title" = "Xavfsizlik ogohlantirishi";
+"lng_bot_webview_vulnerable_text" = "Tizimingizdagi WebKitGTK kutubxonasi eskirgan va **zaif** ekani maʼlum.\n\nFaqat {bot} botiga **toʻliq ishonsangiz** davom eting. Aks holda u **kompyuteringizni egallab olishi** mumkin.";
+"lng_wallet_connect_request_preview_about" = "Bu koʻrinish taxminiy. Kiruvchi oʻtkazmalar kafolatlanmaydi.";
+"lng_mac_touchbar_rotate" = "Chapga burish";
+"lng_mac_touchbar_picture_in_picture" = "Rasm ichida rasm";
+"lng_mac_touchbar_seek_bar" = "Ijro chizigʻi";
+"lng_mac_touchbar_track_position" = "Ijro oʻrni";
 
 // Overrides: the cloud pack has these, but names the app "Telegram
 // Desktop", leaves them in English or has a typo.
