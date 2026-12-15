@@ -8,13 +8,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "api/api_feed_events.h"
 
 #include "api/api_news_feed.h"
+#include "apiwrap.h"
 #include "base/timer_rpl.h"
 #include "base/unixtime.h"
 #include "core/application.h"
 #include "data/data_peer.h"
+#include "fenix/fenix_settings.h"
 #include "main/main_session.h"
 #include "storage/storage_account.h"
-#include "apiwrap.h"
 
 #include <QtWidgets/QApplication>
 
@@ -274,6 +275,8 @@ void FeedEvents::push(MTPInputFeedEvent &&event) {
 	if (IsRating(event)) {
 		_ratings.push_back(event);
 		sendRating(event);
+	} else if (Fenix::Get().ghostMode()) {
+		return;
 	} else {
 		_pending.push_back(std::move(event));
 		if (!_requestId && !_timer.isActive()) {

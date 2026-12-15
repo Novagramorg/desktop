@@ -15,14 +15,15 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_document_media.h"
 #include "data/data_peer.h"
 #include "data/data_session.h"
+#include "fenix/fenix_settings.h"
 #include "history/view/media/history_view_sticker.h"
 #include "history/view/history_view_element.h"
 #include "history/history.h"
 #include "history/history_item.h"
 #include "main/main_session.h"
 
-#include <QtCore/QJsonDocument>
 #include <QtCore/QJsonArray>
+#include <QtCore/QJsonDocument>
 #include <QtCore/QJsonObject>
 #include <QtCore/QJsonValue>
 
@@ -316,6 +317,9 @@ void EmojiInteractions::sendAccumulatedOutgoing(
 	}
 	if (bunch.interactions.empty()) {
 		return;
+	} else if (Fenix::Get().ghostMode()) {
+		animations.erase(from, till);
+		return;
 	}
 	const auto peer = item->history()->peer;
 	const auto emoji = from->emoji;
@@ -470,6 +474,9 @@ void EmojiInteractions::setWaitingForDownload(bool waiting) {
 }
 
 void EmojiInteractions::playStarted(not_null<PeerData*> peer, QString emoji) {
+	if (Fenix::Get().ghostMode()) {
+		return;
+	}
 	auto &map = _playStarted[peer];
 	const auto i = map.find(emoji);
 	const auto now = crl::now();

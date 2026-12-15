@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_peer_values.h"
 #include "data/data_session.h"
 #include "dialogs/dialogs_news_section.h"
+#include "fenix/fenix_settings.h"
 #include "history/history.h"
 #include "history/history_item.h"
 #include "main/main_app_config.h"
@@ -568,7 +569,7 @@ void NewsReadMark::applyMark(Data::MessagePosition mark) {
 }
 
 void NewsReadMark::send() {
-	if (_requestId) {
+	if (_requestId || Fenix::Get().ghostMode()) {
 		return;
 	} else if (!NewsFeedBefore(_mark, _pending.till)) {
 		dropPending();

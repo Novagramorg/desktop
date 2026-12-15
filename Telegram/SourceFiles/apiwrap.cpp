@@ -86,11 +86,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_session.h"
 #include "data/data_user.h"
 #include "data/data_web_page.h"
-#include "history/view/controls/history_view_forward_panel.h"
-#include "history/history.h"
 #include "fenix/chat_preview_state.h"
+#include "fenix/fenix_settings.h"
 #include "fenix/kept_forward.h"
 #include "fenix/kept_messages.h"
+#include "history/view/controls/history_view_forward_panel.h"
+#include "history/history.h"
 #include "history/history_item_components.h"
 #include "history/history_item_helpers.h"
 #include "inline_bots/inline_bot_result.h"
@@ -187,6 +188,15 @@ void ShowChannelsLimitBox(not_null<PeerData*> peer) {
 		action.options,
 		action.replyTo,
 		action.replaceMediaOf);
+}
+
+// A view-once media still tells the server, which then destroys it.
+[[nodiscard]] bool GhostKeepsUnlistened(not_null<HistoryItem*> item) {
+	if (!Fenix::Get().ghostMode() || !item->isIncomingUnreadMedia()) {
+		return false;
+	}
+	const auto media = item->media();
+	return !media || !media->ttlSeconds();
 }
 
 [[nodiscard]] std::unique_ptr<FileLoadTask> PrepareVideoCoverTask(
@@ -1540,7 +1550,10 @@ void ApiWrap::markContentsRead(
 		if (Fenix::GetChatPreview().isPreview(item->history()->peer->id)) {
 			continue;
 		}
-		if (!item->markContentsRead(true) || !item->isRegular()) {
+		const auto unlistened = GhostKeepsUnlistened(item);
+		if (!item->markContentsRead(true)
+			|| !item->isRegular()
+			|| unlistened) {
 			continue;
 		}
 		if (const auto channel = item->history()->peer->asChannel()) {
@@ -1569,7 +1582,8 @@ void ApiWrap::markContentsRead(not_null<HistoryItem*> item) {
 	if (Fenix::GetChatPreview().isPreview(item->history()->peer->id)) {
 		return;
 	}
-	if (!item->markContentsRead(true) || !item->isRegular()) {
+	const auto unlistened = GhostKeepsUnlistened(item);
+	if (!item->markContentsRead(true) || !item->isRegular() || unlistened) {
 		return;
 	}
 	const auto ids = MTP_vector<MTPint>(1, MTP_int(item->id));
