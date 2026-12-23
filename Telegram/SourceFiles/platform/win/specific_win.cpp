@@ -21,6 +21,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/history_location_manager.h"
 #include "core/crash_reports.h"
 #include "core/version.h"
+#ifdef OS_WIN_STORE
+#include "core/application.h"
+#include "lang/lang_keys.h"
+#include "ui/boxes/confirm_box.h"
+#include "window/window_controller.h"
+#endif // OS_WIN_STORE
 
 #include <QtCore/QOperatingSystemVersion>
 #include <QtWidgets/QApplication>
